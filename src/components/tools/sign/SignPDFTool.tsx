@@ -78,9 +78,9 @@ export function SignPDFTool({ className = '' }: SignPDFToolProps) {
 
   const handleSignatureExtracted = useCallback((res: { blob: Blob; dataUrl: string; name: string }) => {
     setSavedSignatureCount(getSavedSignatures().length);
-    setToastMessage(`签名“${res.name}”已成功存入签名库！您可以在工具栏的签名笔或签名库中直接使用。`);
+    setToastMessage(tTools('signPdf.toastSaved', { name: res.name }));
     setTimeout(() => setToastMessage(null), 6000);
-  }, []);
+  }, [tTools]);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const fileRef = useRef<File | null>(null);
@@ -97,30 +97,30 @@ export function SignPDFTool({ className = '' }: SignPDFToolProps) {
       loaded = await loadSignatureImageFile(file);
     } catch (err) {
       console.error('Failed to load signature image:', err);
-      setToastMessage(`无法读取图片“${file.name}”，请使用 PNG、JPEG、WebP 或 SVG 文件。`);
+      setToastMessage(tTools('signPdf.imageReadError', { name: file.name }));
       setTimeout(() => setToastMessage(null), 6000);
       return;
     }
 
     const name = file.name.replace(/\.[^/.]+$/, '');
     const saved = saveSignature({
-      name: name || '签名图片',
+      name: name || tTools('signPdf.signatureImage'),
       dataUrl: loaded.dataUrl,
       width: loaded.width || 300,
       height: loaded.height || 150,
-      sourceDoc: '本地图片导入',
+      sourceDoc: tTools('signPdf.importedImage'),
     });
     setSavedSignatureCount(getSavedSignatures().length);
 
     if (iframeRef.current?.contentWindow && (iframeRef.current.contentWindow as any).pdfcraftImportSignature) {
       const blob = dataUrlToBlob(loaded.dataUrl);
       await (iframeRef.current.contentWindow as any).pdfcraftImportSignature(blob, saved.name);
-      setToastMessage(`签名“${saved.name}”已成功导入并在当前文档激活！可在页面点击放置并拖动边角自由缩放。`);
+      setToastMessage(tTools('signPdf.toastImported', { name: saved.name }));
     } else {
-      setToastMessage(`签名“${saved.name}”已存入签名库！打开 PDF 后即可随时选用盖章。`);
+      setToastMessage(tTools('signPdf.toastStored', { name: saved.name }));
     }
     setTimeout(() => setToastMessage(null), 6000);
-  }, []);
+  }, [tTools]);
 
   /**
    * Handle file selected
@@ -311,7 +311,7 @@ export function SignPDFTool({ className = '' }: SignPDFToolProps) {
   return (
     <div className={`space-y-6 ${className}`.trim()}>
       {/* Quick Action Header: Signature Extractor & Library */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-gradient-to-r from-blue-50/90 via-indigo-50/80 to-sky-50/80 border border-blue-200 rounded-[var(--radius-lg)] shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-y border-[hsl(var(--color-border))]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm flex-shrink-0">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -319,14 +319,14 @@ export function SignPDFTool({ className = '' }: SignPDFToolProps) {
             </svg>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <span>从已签署 PDF 提取签名 / 印章</span>
+            <h3 className="text-sm font-semibold flex flex-wrap items-center gap-2">
+              <span>{tTools('signPdf.workspaceTitle')}</span>
               <span className="text-[10px] font-normal px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                支持 Adobe Acrobat
+                {tTools('signPdf.extractBadge')}
               </span>
             </h3>
-            <p className="text-xs text-gray-600 mt-0.5">
-              上传已签名的 PDF，智能识别笔迹或印章并剥离纸张白底，一键存入签名库随时使用。
+            <p className="text-xs text-[hsl(var(--color-muted-foreground))] mt-1">
+              {tTools('signPdf.workspaceDescription')}
             </p>
           </div>
         </div>
@@ -346,7 +346,7 @@ export function SignPDFTool({ className = '' }: SignPDFToolProps) {
             onClick={() => setIsLibraryOpen(true)}
             className="text-xs bg-white hover:bg-gray-50 flex items-center gap-1.5"
           >
-            <span>📂 签名库</span>
+            <span>{tTools('signPdf.library')}</span>
             {savedSignatureCount > 0 && (
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 text-blue-700 font-medium">
                 {savedSignatureCount}
@@ -360,7 +360,7 @@ export function SignPDFTool({ className = '' }: SignPDFToolProps) {
             onClick={() => imageInputRef.current?.click()}
             className="text-xs bg-white hover:bg-gray-50 flex items-center gap-1.5 border-blue-300 text-blue-700"
           >
-            <span>🖼️ 导入图片签名</span>
+            <span>{tTools('signPdf.importImage')}</span>
           </Button>
 
           <Button
@@ -372,7 +372,7 @@ export function SignPDFTool({ className = '' }: SignPDFToolProps) {
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            <span>从 PDF 提取</span>
+            <span>{tTools('signPdf.extractFromPdf')}</span>
           </Button>
         </div>
       </div>
@@ -458,12 +458,12 @@ export function SignPDFTool({ className = '' }: SignPDFToolProps) {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div className="text-sm text-blue-700">
-                <p className="font-medium mb-1">{tTools('signPdf.instructionsTitle') || 'How to Sign'}</p>
+                <p className="font-medium mb-1">{tTools('signPdf.instructionsTitle')}</p>
                 <ol className="list-decimal list-inside space-y-1 text-blue-600">
-                  <li>{tTools('signPdf.instruction1') || '点击工具栏中的签名笔工具（或使用上方快捷导入图片/从 PDF 提取）'}</li>
-                  <li>{tTools('signPdf.instruction2') || '选择手写绘制、输入文本，或直接上传现成的透明 PNG 图片签名'}</li>
-                  <li>{tTools('signPdf.instruction3') || '在页面点击放置签名，可随意拖拽四角自由调整大小（Resize）与旋转'}</li>
-                  <li>{tTools('signPdf.instruction4') || '完成签署后，点击下方的“保存已签署 PDF”'}</li>
+                  <li>{tTools('signPdf.instruction1') || 'Click the signature tool in the toolbar.'}</li>
+                  <li>{tTools('signPdf.instruction2') || 'Draw, type, or upload your signature.'}</li>
+                  <li>{tTools('signPdf.instruction3') || 'Click to place your signature; drag a corner to resize it.'}</li>
+                  <li>{tTools('signPdf.instruction4') || 'Save the signed PDF when you are done.'}</li>
                 </ol>
               </div>
             </div>

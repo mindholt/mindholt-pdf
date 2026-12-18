@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { FileUploader } from '../FileUploader';
+import { BlobPreview } from '../DocumentProof';
 import { ProcessingProgress, ProcessingStatus } from '../ProcessingProgress';
 import { DownloadButton } from '../DownloadButton';
 import { Button } from '@/components/ui/Button';
@@ -244,6 +245,7 @@ export function PDFToImageTool({ className = '', outputFormat }: PDFToImageToolP
       {/* File Upload Area */}
       <FileUploader
         accept={['application/pdf', '.pdf']}
+        compact={!!file}
         multiple={false}
         maxFiles={1}
         onFilesSelected={handleFilesSelected}
@@ -265,7 +267,7 @@ export function PDFToImageTool({ className = '', outputFormat }: PDFToImageToolP
 
       {/* File Info */}
       {file && (
-        <Card variant="outlined" size="lg">
+        <Card variant="outlined" size="lg" className="folio-panel">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-[var(--radius-md)] bg-[hsl(var(--color-primary)/0.1)] flex items-center justify-center">
@@ -294,7 +296,7 @@ export function PDFToImageTool({ className = '', outputFormat }: PDFToImageToolP
 
       {/* Options Panel */}
       {file && (
-        <Card variant="outlined">
+        <Card variant="outlined" className="folio-panel" onChange={() => setResult(null)}>
           <h3 className="text-lg font-medium text-[hsl(var(--color-foreground))] mb-4">
             {tTools('pdfToImage.optionsTitle') || 'Conversion Options'}
           </h3>
@@ -394,7 +396,11 @@ export function PDFToImageTool({ className = '', outputFormat }: PDFToImageToolP
                 <button
                   key={preset.value}
                   type="button"
-                  onClick={() => setLayoutPreset(preset.value)}
+                  aria-pressed={layoutPreset === preset.value}
+                  onClick={() => {
+                    if (layoutPreset !== preset.value) setResult(null);
+                    setLayoutPreset(preset.value);
+                  }}
                   disabled={isProcessing}
                   className={`
                     p-3 rounded-lg border-2 transition-all flex flex-col items-center gap-1.5
@@ -593,29 +599,23 @@ export function PDFToImageTool({ className = '', outputFormat }: PDFToImageToolP
 
       {/* Image Preview for multiple images */}
       {isMultipleImages && (
-        <Card variant="outlined" size="lg">
+        <Card variant="outlined" size="lg" className="folio-panel">
           <h3 className="text-lg font-medium text-[hsl(var(--color-foreground))] mb-4">
             {tTools('pdfToImage.previewTitle') || 'Converted Images'} ({(result as Blob[]).length})
           </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="folio-grid folio-images">
             {(result as Blob[]).map((blob, index) => (
-              <div key={index} className="relative group">
-                <div className="aspect-[3/4] rounded-[var(--radius-md)] border border-[hsl(var(--color-border))] overflow-hidden bg-[hsl(var(--color-muted)/0.3)]">
-                  <img
-                    src={URL.createObjectURL(blob)}
-                    alt={`Page ${index + 1}`}
-                    className="w-full h-full object-contain"
-                  />
+              <div key={index} className="folio-card">
+                <div className="folio-preview">
+                  <BlobPreview blob={blob} alt={`${format.toUpperCase()} ${index + 1}`} />
                 </div>
-                <span className="absolute top-2 left-2 px-2 py-1 rounded bg-black/50 text-white text-xs">
-                  {index + 1}
-                </span>
+                <div className="folio-caption"><b>{String(index + 1).padStart(2, '0')}</b>{format.toUpperCase()}</div>
                 <DownloadButton
                   file={blob}
                   filename={`${file?.file.name.replace(/\.pdf$/i, '')}_page_${index + 1}.${format === 'jpeg' ? 'jpg' : format}`}
                   variant="ghost"
                   size="sm"
-                  className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="w-full text-xs"
                 />
               </div>
             ))}
@@ -626,7 +626,7 @@ export function PDFToImageTool({ className = '', outputFormat }: PDFToImageToolP
       {/* Success Message */}
       {status === 'complete' && result && (
         <div
-          className="p-4 rounded-[var(--radius-md)] bg-green-50 border border-green-200 text-green-700"
+          className="folio-panel folio-output"
           role="status"
         >
           <p className="text-sm font-medium">

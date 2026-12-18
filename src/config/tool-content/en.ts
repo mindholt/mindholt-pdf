@@ -46,7 +46,7 @@ export const toolContentEn: Record<string, ToolContent> = {
     description: `
       <p>Combine Files allows you to merge multiple PDF documents, images (JPG, PNG, WebP, BMP), Office documents (Word, Excel, PowerPoint), and plain text into a single cohesive PDF file quickly and easily. Whether you're consolidating multi-format reports, combining scanned receipts, or assembling presentations, this tool makes the process seamless.</p>
       <p>Simply upload your files, arrange them in your desired order using drag-and-drop, and merge them into one document. Non-PDF files are automatically converted to high-quality PDF pages on the fly, and bookmarks can optionally be maintained from each source file's name.</p>
-      <p>All conversions and merging happen locally in your browser sandbox, ensuring complete privacy for your sensitive documents without uploading to remote servers.</p>
+      <p>Conversion and merging run in your browser. Drag files or use the move buttons to check the order before exporting.</p>
     `,
     howToUse: [
       { step: 1, title: 'Upload Files', description: 'Drag and drop PDFs, images (JPG/PNG), Office documents (Word/Excel/PPT), or text files into the upload area.' },
@@ -154,7 +154,7 @@ export const toolContentEn: Record<string, ToolContent> = {
     description: `
       <p>Compress PDF reduces the file size of your PDF documents while maintaining acceptable quality. This is essential for email attachments, web uploads, or saving storage space.</p>
       <p>The tool offers multiple compression levels to balance between file size reduction and quality preservation. You can choose aggressive compression for maximum size reduction or light compression to maintain higher quality.</p>
-      <p>All compression happens in your browser, ensuring your documents never leave your device.</p>
+      <p>Compression runs locally. Keep the original and check images and small text in the compressed copy.</p>
     `,
     howToUse: [
       { step: 1, title: 'Upload Your PDF', description: 'Drag and drop your PDF file or click to select the document you want to compress.' },
@@ -1775,7 +1775,7 @@ export const toolContentEn: Record<string, ToolContent> = {
 
   'timestamp-pdf': {
     title: 'Timestamp PDF',
-    metaDescription: 'Add RFC 3161 trusted timestamps to PDF documents. Prove document existence at a specific point in time without certificates.',
+    metaDescription: 'Send a document digest to a timestamp authority to obtain an RFC 3161 timestamp. Requires internet access but no personal signing certificate.',
     keywords: ['timestamp pdf', 'rfc 3161', 'tsa server', 'trusted timestamping', 'proof of existence'],
     description: `
       <p>Timestamp PDF adds RFC 3161 compliant trusted timestamps to your PDF documents using external Time Stamping Authorities (TSA). It provides legally-binding mathematical proof that a document existed in a specific, unaltered state at a precise instant in time.</p>
@@ -2702,12 +2702,12 @@ export const toolContentEn: Record<string, ToolContent> = {
 
   'digital-sign-pdf': {
     title: 'Digital Signature',
-    metaDescription: 'Add X.509 digital signatures to PDF documents. Sign PDFs with PFX, P12, or PEM certificates for legal validity.',
+    metaDescription: 'Sign a PDF with a local certificate or a remote provider. Remote signing sends a digest and authorization information to the provider.',
     keywords: ['digital signature pdf', 'x509 certificate', 'pfx sign pdf', 'p12 sign pdf', 'pem sign pdf', 'legally sign pdf'],
     description: `
-      <p>Digital Signature allows you to add cryptographic X.509 digital signatures to PDF documents. Unlike simple drawn signatures, digital signatures provide legal validity and document integrity verification.</p>
+      <p>An X.509 digital signature lets the recipient verify document integrity. A drawn signature alone does not provide this check.</p>
       <p>Upload your certificate file (PFX, P12, or PEM format), enter the password, and sign your PDF. You can add visible signatures with custom text, images, and positioning, or invisible signatures for document integrity only.</p>
-      <p>All signing happens locally in your browser. Your certificate and documents are never uploaded to any server.</p>
+      <p>Local certificate signing runs in your browser. Remote signing sends a digest and authorization information to the selected provider. Trusted timestamps also require sending a digest to a timestamp authority.</p>
     `,
     howToUse: [
       { step: 1, title: 'Upload PDF', description: 'Upload the PDF document you want to digitally sign.' },
@@ -2716,13 +2716,13 @@ export const toolContentEn: Record<string, ToolContent> = {
       { step: 4, title: 'Sign and Download', description: 'Click Sign PDF to apply the digital signature and download the signed document.' },
     ],
     useCases: [
-      { title: 'Legal Documents', description: 'Sign contracts, agreements, and legal documents with legally binding digital signatures.', icon: 'scale' },
+      { title: 'Legal Documents', description: 'Sign contracts and agreements according to the recipient’s certificate requirements.', icon: 'scale' },
       { title: 'Business Approvals', description: 'Digitally sign invoices, purchase orders, and approval documents for audit trails.', icon: 'briefcase' },
       { title: 'Document Integrity', description: 'Ensure documents have not been tampered with after signing.', icon: 'shield-check' },
     ],
     faq: [
       { question: 'What certificate formats are supported?', answer: 'PFX (.pfx), PKCS#12 (.p12), and PEM (.pem) certificate formats are supported.' },
-      { question: 'Is the signature legally valid?', answer: 'Yes, X.509 digital signatures are legally recognized in most jurisdictions when using a valid certificate.' },
+      { question: 'Is the signature legally valid?', answer: 'This depends on local law, the certificate type and the document. Check the recipient’s requirements before signing.' },
       { question: 'Can I add a visible signature?', answer: 'Yes, you can add a visible signature with custom text, image, position, and styling.' },
     ],
   },
@@ -3456,7 +3456,4 @@ export const toolContentEn: Record<string, ToolContent> = {
     ],
   },
 };
-
-
-
 

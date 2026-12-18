@@ -5,6 +5,11 @@ import { siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
+  title: siteConfig.seo.defaultTitle,
+  description: siteConfig.description,
+  alternates: {
+    canonical: `${siteConfig.url}/`,
+  },
   icons: {
     icon: '/favicon.svg',
     shortcut: '/favicon.svg',
@@ -29,7 +34,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                if (localStorage.getItem('theme') === 'dark') {
                   document.documentElement.classList.add('dark')
                 } else {
                   document.documentElement.classList.remove('dark')
@@ -43,6 +48,7 @@ export default function RootLayout({
           data-coi="true"
           async
         />
+        <script defer src="https://stats.aiqi.us.ci/script.js" data-website-id="a2f81599-d689-4b87-bdf2-70f19862346c" />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         {children}

@@ -1,0 +1,1 @@
+MPL-2.0 applies to @matbee/libreoffice-converter 2.6.0. This release includes its distributed browser JavaScript and supporting source files under third-party/libreoffice-converter/. This notice is not the license text. Canonical full license: https://www.mozilla.org/en-US/MPL/2.0/ .

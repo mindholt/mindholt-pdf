@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { previewPages, moveItem, type PagePreview } from '@/lib/pdf/page-preview';
+import { useLocale, useTranslations } from 'next-intl';
 import { Image as ImageIcon, FileText, FileSpreadsheet, Presentation } from 'lucide-react';
 import { FileUploader } from '../FileUploader';
 import { ProcessingProgress, ProcessingStatus } from '../ProcessingProgress';
@@ -29,7 +30,12 @@ function getFileTypeCategory(file: File): 'pdf' | 'image' | 'text' | 'word' | 'e
   return 'pdf';
 }
 
-function FileThumbnail({ file }: { file: File }) {
+interface MergeFile extends UploadedFile {
+  pages?: PagePreview[];
+  previewFailed?: boolean;
+}
+
+function FileThumbnail({ file, pages }: MergeFile) {
   const [thumbUrl, setThumbUrl] = useState<string | null>(null);
   const category = getFileTypeCategory(file);
 
@@ -91,14 +97,14 @@ function FileThumbnail({ file }: { file: File }) {
     );
   }
 
-  // PDF
+  if (!pages?.length) return <FileText size={30} aria-hidden="true" />;
+
   return (
-    <div className="flex-shrink-0">
-      <svg className="w-8 h-8 text-red-500" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" />
-        <path d="M14 2v6h6" fill="white" />
-        <text x="7" y="17" fontSize="6" fill="white" fontWeight="bold">PDF</text>
-      </svg>
+    <div className="flex gap-1 shrink-0" aria-hidden="true">
+      {pages.slice(0, 3).map(page => (
+        <img key={page.pageNumber} src={page.thumbnail} alt="" draggable={false}
+          className="w-10 h-14 bg-white object-contain rounded-sm shadow-sm border max-sm:not-first:hidden" />
+      ))}
     </div>
   );
 }
@@ -126,7 +132,33 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
   const tTools = useTranslations('tools');
   
   // State
-  const [files, setFiles] = useState<UploadedFile[]>([]);
+  const zh = useLocale().startsWith('zh');
+  const [files, setFiles] = useState<MergeFile[]>([]);
+
+  // Render one document at a time so a large selection doesn't start a worker per PDF.
+  const next = files.find(item => !item.pages && !item.previewFailed && getFileTypeCategory(item.file) === 'pdf');
+  useEffect(() => {
+    if (!next) return;
+    let active = true;
+    previewPages(next.file, 3).then(pages => {
+      if (active) setFiles(items => items.map(item => item === next ? { ...item, pages } : item));
+    }).catch(error => {
+      console.error('Merge preview failed', error);
+      if (active) setFiles(items => items.map(item => item === next ? { ...item, previewFailed: true } : item));
+    });
+    return () => { active = false; };
+  }, [next]);
+
+  // Office files may paginate differently on conversion. Only show verified ranges.
+  const ranges: string[] = [];
+  let offset = 0;
+  for (const item of files) {
+    if (!item.pages) break;
+    const last = offset + item.pages.length;
+    const range = last === offset + 1 ? String(last) : `${offset + 1}–${last}`;
+    ranges.push(zh ? `第 ${range} 页` : `pp. ${range}`);
+    offset = last;
+  }
   const [status, setStatus] = useState<ProcessingStatus>('idle');
   const [progress, setProgress] = useState(0);
   const [progressMessage, setProgressMessage] = useState('');
@@ -145,7 +177,7 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
    * Handle files selected from uploader
    */
   const handleFilesSelected = useCallback((newFiles: File[]) => {
-    const uploadedFiles: UploadedFile[] = newFiles.map(file => ({
+    const uploadedFiles: MergeFile[] = newFiles.map(file => ({
       id: generateId(),
       file,
       status: 'pending' as const,
@@ -213,12 +245,8 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
     e.preventDefault();
     e.stopPropagation();
     if (draggedIndex !== null && draggedIndex !== targetIndex) {
-      setFiles(prev => {
-        const newFiles = [...prev];
-        const [draggedFile] = newFiles.splice(draggedIndex, 1);
-        newFiles.splice(targetIndex, 0, draggedFile);
-        return newFiles;
-      });
+      setFiles(prev => moveItem(prev, draggedIndex, targetIndex));
+      setResult(null);
     }
     setDraggedIndex(null);
     setDragOverIndex(null);
@@ -232,29 +260,10 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
     setDragOverIndex(null);
   }, []);
 
-  /**
-   * Move file up in the list
-   */
-  const handleMoveUp = useCallback((index: number) => {
-    if (index === 0) return;
-    setFiles(prev => {
-      const newFiles = [...prev];
-      [newFiles[index - 1], newFiles[index]] = [newFiles[index], newFiles[index - 1]];
-      return newFiles;
-    });
-  }, []);
-
-  /**
-   * Move file down in the list
-   */
-  const handleMoveDown = useCallback((index: number) => {
-    setFiles(prev => {
-      if (index === prev.length - 1) return prev;
-      const newFiles = [...prev];
-      [newFiles[index], newFiles[index + 1]] = [newFiles[index + 1], newFiles[index]];
-      return newFiles;
-    });
-  }, []);
+  const moveFile = (from: number, to: number) => {
+    setFiles(prev => moveItem(prev, from, to));
+    setResult(null);
+  };
 
   /**
    * Handle merge operation
@@ -362,6 +371,7 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
           '.odp',
         ]}
         multiple
+        compact={files.length > 0}
         maxFiles={100}
         onFilesSelected={handleFilesSelected}
         onError={handleUploadError}
@@ -382,7 +392,7 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
 
       {/* File List */}
       {files.length > 0 && (
-        <Card variant="outlined" size="lg">
+        <Card variant="outlined" size="md" className="pdf-paper-stack">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-medium text-[hsl(var(--color-foreground))]">
               {tTools('mergePdf.filesTitle') || 'Files to Merge'} ({files.length})
@@ -411,7 +421,7 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
                 onDrop={(e) => handleDrop(e, index)}
                 onDragEnd={handleDragEnd}
                 className={`
-                  flex items-center gap-3 p-3 rounded-[var(--radius-md)] border
+                  flex items-center gap-1 sm:gap-3 p-2 sm:p-3 rounded-[var(--radius-md)] border
                   transition-all duration-200
                   ${draggedIndex === index ? 'opacity-50 border-dashed' : ''}
                   ${dragOverIndex === index ? 'border-[hsl(var(--color-primary))] bg-[hsl(var(--color-primary)/0.05)]' : 'border-[hsl(var(--color-border))]'}
@@ -420,7 +430,7 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
               >
                 {/* Drag Handle */}
                 <div 
-                  className="flex-shrink-0 text-[hsl(var(--color-muted-foreground))]"
+                  className="hidden sm:block flex-shrink-0 text-[hsl(var(--color-muted-foreground))]"
                   aria-hidden="true"
                 >
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -434,12 +444,12 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
                 </div>
 
                 {/* File Number */}
-                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[hsl(var(--color-primary))] text-[hsl(var(--color-primary-foreground))] text-xs font-medium flex items-center justify-center">
+                <span className="max-sm:hidden flex-shrink-0 w-6 h-6 rounded-full bg-[hsl(var(--color-primary))] text-[hsl(var(--color-primary-foreground))] text-xs font-medium flex items-center justify-center">
                   {index + 1}
                 </span>
 
                 {/* Thumbnail / File Icon */}
-                <FileThumbnail file={file.file} />
+                <FileThumbnail {...file} />
 
                 {/* File Info */}
                 <div className="flex-1 min-w-0">
@@ -452,48 +462,50 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
                       const fileExt = file.file.name.split('.').pop()?.toUpperCase() || '';
                       if (cat === 'image') {
                         return (
-                          <span className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
+                          <span className="max-sm:hidden flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
                             IMAGE
                           </span>
                         );
                       }
                       if (cat === 'text') {
                         return (
-                          <span className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
+                          <span className="max-sm:hidden flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
                             TEXT
                           </span>
                         );
                       }
                       if (cat === 'word') {
                         return (
-                          <span className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">
+                          <span className="max-sm:hidden flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">
                             {fileExt || 'DOC'}
                           </span>
                         );
                       }
                       if (cat === 'excel') {
                         return (
-                          <span className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300">
+                          <span className="max-sm:hidden flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300">
                             {fileExt || 'XLS'}
                           </span>
                         );
                       }
                       if (cat === 'powerpoint') {
                         return (
-                          <span className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300">
+                          <span className="max-sm:hidden flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300">
                             {fileExt || 'PPT'}
                           </span>
                         );
                       }
                       return (
-                        <span className="flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300">
+                        <span className="max-sm:hidden flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300">
                           PDF
                         </span>
                       );
                     })()}
                   </div>
                   <p className="text-xs text-[hsl(var(--color-muted-foreground))]">
-                    {formatSize(file.file.size)}
+                    {ranges[index] && <strong className="text-[hsl(var(--color-primary))]">{ranges[index]} </strong>}
+                    <span className="hidden sm:inline">{formatSize(file.file.size)}</span>
+                    {file.previewFailed && (zh ? ' · 无法预览' : ' · Preview unavailable')}
                   </p>
                 </div>
 
@@ -501,10 +513,10 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
                 <div className="flex-shrink-0 flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => handleMoveUp(index)}
+                    onClick={() => moveFile(index, index - 1)}
                     disabled={index === 0 || isProcessing}
                     className="p-1 rounded hover:bg-[hsl(var(--color-muted))] disabled:opacity-30 disabled:cursor-not-allowed"
-                    aria-label="Move up"
+                    aria-label={zh ? '上移' : 'Move up'}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M18 15l-6-6-6 6" />
@@ -512,10 +524,10 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleMoveDown(index)}
+                    onClick={() => moveFile(index, index + 1)}
                     disabled={index === files.length - 1 || isProcessing}
                     className="p-1 rounded hover:bg-[hsl(var(--color-muted))] disabled:opacity-30 disabled:cursor-not-allowed"
-                    aria-label="Move down"
+                    aria-label={zh ? '下移' : 'Move down'}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M6 9l6 6 6-6" />
@@ -553,7 +565,7 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
               type="checkbox"
               id="preserve-bookmarks"
               checked={preserveBookmarks}
-              onChange={(e) => setPreserveBookmarks(e.target.checked)}
+              onChange={(e) => { setPreserveBookmarks(e.target.checked); setResult(null); }}
               disabled={isProcessing}
               aria-describedby="preserve-bookmarks-description"
               className="w-4 h-4 rounded border-[hsl(var(--color-border))] text-[hsl(var(--color-primary))] focus:ring-[hsl(var(--color-primary))]"
@@ -567,17 +579,27 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
 
       {/* Processing Progress */}
       {isProcessing && (
-        <ProcessingProgress
+        <div className="pdf-job-state" data-task="processing">
+          <div className="pdf-task-mark" aria-hidden="true">PDF</div>
+          <div className="min-w-0 flex-1">
+          <ProcessingProgress
           progress={progress}
           status={status}
           message={progressMessage}
           onCancel={handleCancel}
           showPercentage
         />
+          </div>
+        </div>
       )}
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap items-center gap-4">
+      <div className={result ? 'pdf-export-state' : 'pdf-task-actions'}>
+        <div className="pdf-task-actions-main">
+        {!!files.length && !result && <span className="pdf-task-mark" role="status">
+          {zh ? `${files.length} 份文件` : `${files.length} files`}
+          {ranges.length === files.length && (zh ? ` · 共 ${offset} 页` : ` · ${offset} pages`)}
+        </span>}
         <Button
           variant="primary"
           size="lg"
@@ -592,14 +614,15 @@ export function MergePDFTool({ className = '' }: MergePDFToolProps) {
         </Button>
 
         {result && (
-          <DownloadButton
+          <div className="pdf-export-item"><span className="pdf-export-index">merged.pdf</span><DownloadButton
             file={result}
             filename="merged.pdf"
             variant="secondary"
             size="lg"
             showFileSize
-          />
+          /></div>
         )}
+        </div>
       </div>
 
       {/* Success Message */}

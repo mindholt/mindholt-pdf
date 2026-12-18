@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as fc from 'fast-check';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { locales, type Locale } from '@/lib/i18n/config';
+import { locales, localeConfig, type Locale } from '@/lib/i18n/config';
 import { 
-  saveLanguagePreference, 
+  LanguageSelector,
+  saveLanguagePreference,
   getLanguagePreference 
 } from '@/components/layout/LanguageSelector';
 
@@ -12,7 +13,7 @@ import {
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => {
     const translations: Record<string, string> = {
-      'brand': 'PDFCraft',
+      'brand': 'MindHolt PDF',
       'tagline': 'Professional PDF Tools - Free & Private',
       'navigation.home': 'Home',
       'navigation.tools': 'Tools',
@@ -59,10 +60,10 @@ describe('Layout Property Tests', () => {
    * **Validates: Requirements 2.1**
    * 
    * For any rendered page in the application, the page content 
-   * SHALL contain the brand name "PDFCraft" in the header or title area.
+    * SHALL contain the product name in the header or title area.
    */
   describe('Property 2: Brand Consistency', () => {
-    it('Header component displays PDFCraft brand name for all locales', () => {
+    it('Header displays the product name for all locales', () => {
       fc.assert(
         fc.property(
           fc.constantFrom(...locales),
@@ -72,7 +73,7 @@ describe('Layout Property Tests', () => {
             // Find the brand name in the header
             const brandElement = screen.getByTestId('brand-name');
             expect(brandElement).toBeInTheDocument();
-            expect(brandElement.textContent).toBe('PDFCraft');
+            expect(brandElement.textContent).toBe('MindHolt PDF');
             
             unmount();
             return true;
@@ -82,7 +83,7 @@ describe('Layout Property Tests', () => {
       );
     });
 
-    it('Footer component displays PDFCraft brand name for all locales', () => {
+    it('Footer links to MindHolt and the localized license page', () => {
       fc.assert(
         fc.property(
           fc.constantFrom(...locales),
@@ -92,7 +93,8 @@ describe('Layout Property Tests', () => {
             // Find the brand name in the footer
             const brandElement = screen.getByTestId('footer-brand-name');
             expect(brandElement).toBeInTheDocument();
-            expect(brandElement.textContent).toBe('PDFCraft');
+            expect(brandElement.querySelector('a[href="https://mindholt.com/"]')).toHaveTextContent('MindHolt');
+            expect(brandElement.querySelector(`a[href="/${locale}/licenses"]`)).not.toBeNull();
             
             unmount();
             return true;
@@ -102,7 +104,7 @@ describe('Layout Property Tests', () => {
       );
     });
 
-    it('Brand name is consistent across Header and Footer', () => {
+    it('Product and publisher share the MindHolt brand', () => {
       fc.assert(
         fc.property(
           fc.constantFrom(...locales),
@@ -120,8 +122,8 @@ describe('Layout Property Tests', () => {
             unmountFooter();
             
             // Brand should be consistent
-            expect(headerBrandText).toBe(footerBrandText);
-            expect(headerBrandText).toBe('PDFCraft');
+            expect(headerBrandText).toBe('MindHolt PDF');
+            expect(footerBrandText).toContain('MindHolt');
             
             return true;
           }
@@ -138,6 +140,21 @@ describe('Layout Property Tests', () => {
    * For any supported locale, setting the language preference and then 
    * retrieving it SHALL return the same locale value.
    */
+  it('shows only native names and restores focus after keyboard navigation', () => {
+    const { unmount } = render(<LanguageSelector currentLocale="zh" />);
+    const trigger = screen.getByRole('button', { name: 'selectLanguage' });
+    fireEvent.click(trigger);
+    const options = screen.getAllByRole('option');
+    expect(options.map(item => item.textContent)).toEqual(locales.map(locale => localeConfig[locale].nativeName));
+    expect(screen.getByRole('option', { selected: true })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(options[options.length - 1]).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(trigger).toHaveFocus();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    unmount();
+  });
+
   describe('Property 4: Language Preference Persistence (Round-Trip)', () => {
     it('saving and retrieving language preference returns the same locale', () => {
       fc.assert(

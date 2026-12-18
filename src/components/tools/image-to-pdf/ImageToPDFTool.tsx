@@ -2,6 +2,8 @@
 
 import React, { useState, useCallback, useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { moveItem } from '@/lib/pdf/page-preview';
 import { FileUploader } from '../FileUploader';
 import { ProcessingProgress, ProcessingStatus } from '../ProcessingProgress';
 import { DownloadButton } from '../DownloadButton';
@@ -99,9 +101,12 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
   }, [imageType]);
 
 
-  /**
-   * Handle files selected from uploader
-   */
+  const invalidateOutput = useCallback(() => {
+    setResult(null);
+    setBatchResult(null);
+    setStatus('idle');
+  }, []);
+
   const handleFilesSelected = useCallback((newFiles: File[]) => {
     const uploadedFiles: UploadedFile[] = newFiles.map(file => ({
       id: generateId(),
@@ -112,8 +117,8 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
 
     setFiles(prev => [...prev, ...uploadedFiles]);
     setError(null);
-    setResult(null);
-  }, []);
+    invalidateOutput();
+  }, [invalidateOutput]);
 
   /**
    * Handle file upload error
@@ -133,8 +138,8 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
       }
       return prev.filter(f => f.id !== id);
     });
-    setResult(null);
-  }, []);
+    invalidateOutput();
+  }, [invalidateOutput]);
 
   /**
    * Clear all files
@@ -144,12 +149,10 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
       if (f.preview) URL.revokeObjectURL(f.preview);
     });
     setFiles([]);
-    setResult(null);
-    setBatchResult(null);
+    invalidateOutput();
     setError(null);
-    setStatus('idle');
     setProgress(0);
-  }, [files]);
+  }, [files, invalidateOutput]);
 
   /**
    * Handle drag start
@@ -175,23 +178,20 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
     }
   }, [draggedIndex]);
 
-  /**
-   * Handle drop
-   */
+  const moveImage = useCallback((from: number, to: number) => {
+    setFiles(prev => moveItem(prev, from, to));
+    invalidateOutput();
+  }, [invalidateOutput]);
+
   const handleDrop = useCallback((e: React.DragEvent, targetIndex: number) => {
     e.preventDefault();
     e.stopPropagation();
     if (draggedIndex !== null && draggedIndex !== targetIndex) {
-      setFiles(prev => {
-        const newFiles = [...prev];
-        const [draggedFile] = newFiles.splice(draggedIndex, 1);
-        newFiles.splice(targetIndex, 0, draggedFile);
-        return newFiles;
-      });
+      moveImage(draggedIndex, targetIndex);
     }
     setDraggedIndex(null);
     setDragOverIndex(null);
-  }, [draggedIndex]);
+  }, [draggedIndex, moveImage]);
 
   /**
    * Handle drag end
@@ -314,6 +314,7 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
       {/* File Upload Area */}
       <FileUploader
         accept={getAcceptedTypes()}
+        compact={files.length > 0}
         multiple
         maxFiles={100}
         onFilesSelected={handleFilesSelected}
@@ -335,7 +336,7 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
 
       {/* Image List */}
       {files.length > 0 && (
-        <Card variant="outlined" size="lg">
+        <Card variant="outlined" size="lg" className="folio-panel">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-medium text-[hsl(var(--color-foreground))]">
               {tTools('imageToPdf.imagesTitle') || 'Images'} ({files.length})
@@ -354,7 +355,7 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
             {tTools('imageToPdf.reorderHint') || 'Drag and drop to reorder images. Images will appear in the PDF in the order shown.'}
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="folio-grid" dir="ltr">
             {files.map((file, index) => (
               <div
                 key={file.id}
@@ -364,7 +365,7 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
                 onDrop={(e) => handleDrop(e, index)}
                 onDragEnd={handleDragEnd}
                 className={`
-                  relative group rounded-[var(--radius-md)] border overflow-hidden
+                  folio-card border
                   transition-all duration-200
                   ${draggedIndex === index ? 'opacity-50 border-dashed' : ''}
                   ${dragOverIndex === index ? 'border-[hsl(var(--color-primary))] ring-2 ring-[hsl(var(--color-primary)/0.2)]' : 'border-[hsl(var(--color-border))]'}
@@ -372,42 +373,22 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
                 `}
               >
                 {/* Image Preview */}
-                <div className="aspect-square bg-[hsl(var(--color-muted)/0.3)]">
+                <div className="folio-preview">
                   {file.preview && (
                     <img
                       src={file.preview}
                       alt={file.file.name}
-                      className="w-full h-full object-cover"
+                      draggable={false}
                     />
                   )}
                 </div>
 
-                {/* Page Number Badge */}
-                <span className="absolute top-2 left-2 w-6 h-6 rounded-full bg-[hsl(var(--color-primary))] text-[hsl(var(--color-primary-foreground))] text-xs font-medium flex items-center justify-center">
-                  {index + 1}
-                </span>
-
-                {/* Remove Button */}
-                <button
-                  type="button"
-                  onClick={() => handleRemoveFile(file.id)}
-                  disabled={isProcessing}
-                  className="absolute top-2 right-2 p-1 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-30"
-                  aria-label={`Remove ${file.file.name}`}
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M18 6L6 18M6 6l12 12" />
-                  </svg>
-                </button>
-
-                {/* File Info */}
-                <div className="p-2 bg-white">
-                  <p className="text-xs font-medium text-[hsl(var(--color-foreground))] truncate">
-                    {file.file.name}
-                  </p>
-                  <p className="text-xs text-[hsl(var(--color-muted-foreground))]">
-                    {formatSize(file.file.size)}
-                  </p>
+                <div className="folio-caption"><b>{String(index + 1).padStart(2, '0')}</b>{formatSize(file.file.size)}</div>
+                <p className="truncate px-2 pb-2 text-xs" title={file.file.name}>{file.file.name}</p>
+                <div className="folio-actions">
+                  <button type="button" disabled={isProcessing || !index} onClick={() => moveImage(index, index - 1)} aria-label={`${t('buttons.previous')} · ${file.file.name}`}><ArrowLeft size={16} /></button>
+                  <button type="button" disabled={isProcessing || index === files.length - 1} onClick={() => moveImage(index, index + 1)} aria-label={`${t('buttons.next')} · ${file.file.name}`}><ArrowRight size={16} /></button>
+                  <button type="button" disabled={isProcessing} onClick={() => handleRemoveFile(file.id)} aria-label={`${t('buttons.remove')} · ${file.file.name}`}><X size={16} /></button>
                 </div>
               </div>
             ))}
@@ -418,7 +399,7 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
 
       {/* Options Panel */}
       {files.length >= 1 && (
-        <Card variant="outlined">
+        <Card variant="outlined" className="folio-panel" onChange={invalidateOutput}>
           <h3 className="text-lg font-medium text-[hsl(var(--color-foreground))] mb-4">
             {tTools('imageToPdf.optionsTitle') || 'PDF Options'}
           </h3>
@@ -619,7 +600,7 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
       {/* Success Message */}
       {status === 'complete' && result && (
         <div
-          className="p-4 rounded-[var(--radius-md)] bg-green-50 border border-green-200 text-green-700"
+          className="folio-panel folio-output"
           role="status"
         >
           <p className="text-sm font-medium">
@@ -631,7 +612,7 @@ export function ImageToPDFTool({ className = '', imageType }: ImageToPDFToolProp
       {/* Batch Success Message */}
       {status === 'complete' && batchResult && (
         <div
-          className="p-4 rounded-[var(--radius-md)] bg-green-50 border border-green-200 text-green-700"
+          className="folio-panel folio-output"
           role="status"
         >
           <p className="text-sm font-medium">

@@ -109,7 +109,7 @@ export function normalizeCjkSpacing(text: string): string {
  */
 export interface OcrWord {
   text: string;
-  confidence: number;
+  confidence?: number;
   x: number;
   y: number;
   width: number;
@@ -365,7 +365,7 @@ export function generateJsonOutput(
     languages: string[];
     totalWords: number;
     totalChars: number;
-    avgConfidence: number;
+    avgConfidence?: number;
   }
 ): string {
   return JSON.stringify(
@@ -634,7 +634,7 @@ export class OCRProcessor extends BasePDFProcessor {
           }
         }
       }
-      const avgConfidence = confidenceCount > 0 ? Math.round(confidenceSum / confidenceCount) : 92;
+      const avgConfidence = confidenceCount > 0 ? Math.round(confidenceSum / confidenceCount) : undefined;
 
       // Generate output based on format
       let blob: Blob;
@@ -868,7 +868,7 @@ export class OCRProcessor extends BasePDFProcessor {
 
       const word: OcrWord = {
         text: w.text,
-        confidence: typeof w.confidence === 'number' ? Math.round(w.confidence) : 90,
+        confidence: typeof w.confidence === 'number' ? Math.round(w.confidence) : undefined,
         ...rect,
         fontSize: Math.max(5, (vertical ? rect.width : rect.height) * 0.85),
       };

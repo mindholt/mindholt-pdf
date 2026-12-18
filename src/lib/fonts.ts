@@ -1,122 +1,48 @@
 /**
- * Font Configuration
- * Requirements: 8.4 - Font optimization
- *
- * Uses next/font for automatic font optimization including:
- * - Font subsetting (only loads characters used)
- * - Self-hosting (no external requests to Google Fonts)
- * - Zero layout shift with size-adjust
- * - display: swap for better performance
- *
- * Multi-Platform Hebrew/RTL Support:
- * Google Fonts Inter doesn't support Hebrew subset, so we rely on system fonts
- * which have native Hebrew character support across platforms:
- * - Windows: Segoe UI (optimal Hebrew rendering)
- * - macOS: San Francisco/-apple-system (San Francisco Pro Display, native Hebrew)
- * - Linux/Other: Arial and system fonts (Hebrew support)
- * See HEBREW_FIX.md for details.
- *
- * Arabic Support:
- * Arabic has a self-hosted Noto Sans Arabic webfont (OFL) that is applied to RTL
- * locales, so Arabic UI text no longer depends on a system font being installed.
- * See ARABIC_FIX.md for details.
+ * Font Configuration — MindHolt PDF
+ * Zero external Google Fonts network fetch at build or runtime.
+ * Uses MindHolt Swiss system font stack with full CJK, Latin, Hebrew, and Arabic fallbacks.
  */
 
-import { Inter, JetBrains_Mono, Noto_Sans_Arabic } from 'next/font/google';
+const SANS_STACK =
+  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Noto Sans SC", "Segoe UI", system-ui, sans-serif';
 
-/**
- * Inter font - Primary sans-serif font
- * Used for body text and UI elements
- *
- * Note: Google Fonts Inter doesn't support Hebrew subset.
- * Hebrew text will use system fallback fonts:
- * - Windows: Segoe UI (native Hebrew support)
- * - macOS: San Francisco/-apple-system (native Hebrew support)
- * - Linux: Arial, system fonts (Hebrew support)
- */
-export const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
-  display: 'swap',
-  variable: '--font-inter',
-  preload: true,
-  fallback: [
-    'Segoe UI',           // Windows primary
-    '-apple-system',      // macOS system font (SF Pro Display)
-    'BlinkMacSystemFont', // macOS fallback
-    'system-ui',          // Generic system-ui keyword
-    'Roboto',             // Android/fallback
-    'Arial',              // Universal fallback with Hebrew support
-    'sans-serif'          // Generic fallback
-  ],
-  adjustFontFallback: true,
-});
+const MONO_STACK =
+  'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Fira Code", monospace';
 
-/**
- * JetBrains Mono font - Monospace font
- * Used for code snippets and technical content
- */
-export const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'latin-ext'],
-  display: 'swap',
-  variable: '--font-jetbrains-mono',
-  preload: false, // Only preload if code is shown above the fold
-  fallback: ['Fira Code', 'Consolas', 'Monaco', 'monospace'],
-  adjustFontFallback: true,
-});
+const ARABIC_STACK =
+  '"Noto Naskh Arabic", "Geeza Pro", "Al Nile", "Damascus", "Segoe UI", "Arial Unicode MS", sans-serif';
 
-/**
- * Noto Sans Arabic - Arabic UI font
- * Self-hosted by next/font (no runtime request to Google Fonts).
- *
- * Only applied to RTL locales (see fontVariablesFor), so Latin-only pages never
- * download it. `preload: false` keeps the font out of the critical path.
- */
-export const notoSansArabic = Noto_Sans_Arabic({
-  subsets: ['arabic'],
-  display: 'swap',
-  variable: '--font-arabic',
-  preload: false,
-  fallback: [
-    'Segoe UI',            // Windows (Arabic support)
-    'Geeza Pro',           // macOS / iOS
-    'Al Nile',             // macOS
-    'Damascus',            // macOS
-    'Noto Naskh Arabic',   // Common Linux Arabic font
-    'Arial Unicode MS',
-    'Arial',
-    'system-ui',
-    'sans-serif',
-  ],
-  adjustFontFallback: true,
-});
+export const inter = {
+  className: 'font-sans',
+  variable: 'font-sans',
+  style: { fontFamily: SANS_STACK },
+};
 
-/**
- * Combined font variables for use in className
- */
-export const fontVariables = `${inter.variable} ${jetbrainsMono.variable}`;
+export const jetbrainsMono = {
+  className: 'font-mono',
+  variable: 'font-mono',
+  style: { fontFamily: MONO_STACK },
+};
 
-/**
- * Font variables for a given text direction.
- * The Arabic webfont is only attached to RTL locales so LTR pages keep the
- * exact same font payload as before.
- */
-export function fontVariablesFor(direction: 'ltr' | 'rtl'): string {
-  return direction === 'rtl' ? `${fontVariables} ${notoSansArabic.variable}` : fontVariables;
+export const notoSansArabic = {
+  className: '',
+  variable: '',
+  style: { fontFamily: ARABIC_STACK },
+};
+
+export const fontVariables = '';
+
+export function fontVariablesFor(_direction: 'ltr' | 'rtl'): string {
+  return '';
 }
 
-/**
- * Font class names for direct usage
- */
 export const fontClassNames = {
   sans: inter.className,
   mono: jetbrainsMono.className,
 };
 
-/**
- * CSS custom properties for fonts
- * These are set as CSS variables and can be used in Tailwind
- */
 export const fontCssVariables = {
-  '--font-sans': inter.style.fontFamily,
-  '--font-mono': jetbrainsMono.style.fontFamily,
+  '--font-sans': SANS_STACK,
+  '--font-mono': MONO_STACK,
 } as const;

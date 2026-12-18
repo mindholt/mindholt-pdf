@@ -19,7 +19,7 @@ import {
 } from '@/lib/pdf';
 import { createZip } from '@/lib/zip';
 import { saveBlobFile } from '@/lib/tauri-bridge';
-import { configurePdfjsWorker } from '@/lib/pdf/loader';
+import { previewPages, type PagePreview } from '@/lib/pdf/page-preview';
 import { useSelectAllShortcut } from '@/hooks/useSelectAllShortcut';
 import type { SplitOptions, PageRange, ProcessOutput } from '@/types/pdf';
 
@@ -29,11 +29,6 @@ export interface SplitPDFToolProps {
 }
 
 type SplitMode = 'ranges' | 'even-odd' | 'every-page' | 'visual' | 'bookmarks' | 'n-times';
-
-interface PagePreview {
-  pageNumber: number;
-  thumbnail?: string;
-}
 
 /**
  * SplitPDFTool Component
@@ -71,7 +66,6 @@ export function SplitPDFTool({ className = '' }: SplitPDFToolProps) {
 
   // Ref for cancellation
   const cancelledRef = useRef(false);
-  const pdfDocRef = useRef<any>(null);
 
   /**
    * Load PDF and generate page previews
@@ -83,59 +77,15 @@ export function SplitPDFTool({ className = '' }: SplitPDFToolProps) {
     setBookmarkLabels([]);
 
     try {
-      const pdfjsLib = await import('pdfjs-dist');
-      configurePdfjsWorker(pdfjsLib);
-
-      const arrayBuffer = await pdfFile.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-      pdfDocRef.current = pdf;
-      setTotalPages(pdf.numPages);
-
-      // Extract bookmarks using PDF.js getOutline() API
-      try {
-        const outline = await pdf.getOutline();
-        if (outline && outline.length > 0) {
-          const extractedBookmarks = await parseOutlineToBookmarks(outline, pdf);
-          setPdfBookmarks(extractedBookmarks);
+      const previews = await previewPages(pdfFile, 50, async pdf => {
+        try {
+          const outline = await pdf.getOutline();
+          if (outline?.length) setPdfBookmarks(await parseOutlineToBookmarks(outline, pdf));
+        } catch (bookmarkErr) {
+          console.warn('Failed to extract bookmarks:', bookmarkErr);
         }
-      } catch (bookmarkErr) {
-        console.warn('Failed to extract bookmarks:', bookmarkErr);
-        // Continue without bookmarks - not a fatal error
-      }
-
-      // Generate thumbnails for each page
-      const previews: PagePreview[] = [];
-      const maxPreviewPages = Math.min(pdf.numPages, 50); // Limit previews for performance
-
-      for (let i = 1; i <= maxPreviewPages; i++) {
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 0.2 });
-
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-
-        if (context) {
-          canvas.height = viewport.height;
-          canvas.width = viewport.width;
-
-          await page.render({
-            canvasContext: context,
-            viewport: viewport,
-          }).promise;
-
-          previews.push({
-            pageNumber: i,
-            thumbnail: canvas.toDataURL('image/jpeg', 0.7),
-          });
-        }
-      }
-
-      // Add remaining pages without thumbnails
-      for (let i = maxPreviewPages + 1; i <= pdf.numPages; i++) {
-        previews.push({ pageNumber: i });
-      }
-
+      });
+      setTotalPages(previews.length);
       setPagePreviews(previews);
     } catch (err) {
       console.error('Failed to load PDF previews:', err);
@@ -224,7 +174,6 @@ export function SplitPDFTool({ className = '' }: SplitPDFToolProps) {
     setRangeInput('');
     setPdfBookmarks([]);
     setBookmarkLabels([]);
-    pdfDocRef.current = null;
   }, []);
 
   /**
@@ -934,12 +883,13 @@ export function SplitPDFTool({ className = '' }: SplitPDFToolProps) {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 max-h-[400px] overflow-y-auto p-1">
+            <div className="pdf-split-pages grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-3 max-h-[440px] overflow-y-auto">
               {pagePreviews.map((preview) => (
                 <button
                   key={preview.pageNumber}
                   type="button"
                   onClick={() => handleTogglePage(preview.pageNumber)}
+                  aria-pressed={selectedPages.has(preview.pageNumber)}
                   disabled={isProcessing}
                   className={`relative aspect-[3/4] rounded-[var(--radius-md)] border-2 overflow-hidden transition-all ${selectedPages.has(preview.pageNumber)
                     ? 'border-[hsl(var(--color-primary))] ring-2 ring-[hsl(var(--color-primary)/0.3)]'
@@ -960,8 +910,8 @@ export function SplitPDFTool({ className = '' }: SplitPDFToolProps) {
                       </span>
                     </div>
                   )}
-                  <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs py-0.5 text-center">
-                    {preview.pageNumber}
+                  <div className="absolute bottom-0 left-0 right-0 text-[hsl(var(--color-primary))] font-mono font-semibold text-xs py-1 text-center">
+                    {String(preview.pageNumber).padStart(2, '0')}
                   </div>
                   {selectedPages.has(preview.pageNumber) && (
                     <div className="absolute top-1 right-1 w-5 h-5 bg-[hsl(var(--color-primary))] rounded-full flex items-center justify-center">

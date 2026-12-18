@@ -17,6 +17,7 @@ import {
   getDefaultOcrLanguages,
   parseOcrPageRange,
 } from '@/lib/pdf/processors/ocr';
+import { DocumentProof } from '../DocumentProof';
 import { Select } from '@/components/ui/FormField';
 import type { UploadedFile, ProcessOutput } from '@/types/pdf';
 import { 
@@ -24,9 +25,7 @@ import {
   Settings2, 
   Trash2, 
   Check, 
-  Sparkles, 
   HelpCircle,
-  ShieldCheck,
   Languages,
   Copy,
   CheckCheck,
@@ -76,116 +75,7 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
   const [scale, setScale] = useState(2);
   const [pageRange, setPageRange] = useState('');
   
-  // Canvas Ref for 3D Laser Mesh Scan animation
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationRef = useRef<number>(0);
   const cancelledRef = useRef(false);
-
-  // Render 3D wavy scanner grid in Canvas
-  useEffect(() => {
-    if (!canvasRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = 320;
-    canvas.height = 200;
-
-    let time = 0;
-
-    const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (status === 'processing') {
-        time += 0.05;
-        
-        ctx.strokeStyle = 'rgba(168, 85, 247, 0.25)'; // Purple mesh
-        ctx.lineWidth = 1;
-
-        const cols = 15;
-        const rows = 10;
-        const colWidth = canvas.width / cols;
-        const rowHeight = canvas.height / rows;
-
-        // Draw 3D projected perspective wireframe grid
-        for (let r = 0; r <= rows; r++) {
-          ctx.beginPath();
-          for (let c = 0; c <= cols; c++) {
-            // Apply 3D wavy distortion using sin/cos
-            const z = Math.sin(c * 0.5 + time) * Math.cos(r * 0.4 + time) * 15;
-            
-            // 3D perspective projection formula
-            const px = c * colWidth;
-            const py = r * rowHeight + z;
-
-            if (c === 0) {
-              ctx.moveTo(px, py);
-            } else {
-              ctx.lineTo(px, py);
-            }
-          }
-          ctx.stroke();
-        }
-
-        for (let c = 0; c <= cols; c++) {
-          ctx.beginPath();
-          for (let r = 0; r <= rows; r++) {
-            const z = Math.sin(c * 0.5 + time) * Math.cos(r * 0.4 + time) * 15;
-            const px = c * colWidth;
-            const py = r * rowHeight + z;
-
-            if (r === 0) {
-              ctx.moveTo(px, py);
-            } else {
-              ctx.lineTo(px, py);
-            }
-          }
-          ctx.stroke();
-        }
-
-        // Purple scanner laser line sliding top-to-bottom
-        const laserY = (canvas.height / 2) + (canvas.height / 2.3) * Math.sin(time * 0.7);
-        const gradient = ctx.createLinearGradient(0, laserY, canvas.width, laserY);
-        gradient.addColorStop(0, 'rgba(168, 85, 247, 0)');
-        gradient.addColorStop(0.5, 'rgba(168, 85, 247, 0.95)');
-        gradient.addColorStop(1, 'rgba(168, 85, 247, 0)');
-
-        ctx.strokeStyle = gradient;
-        ctx.lineWidth = 4;
-        ctx.shadowColor = 'rgba(168, 85, 247, 0.8)';
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.moveTo(10, laserY);
-        ctx.lineTo(canvas.width - 10, laserY);
-        ctx.stroke();
-        ctx.shadowBlur = 0; // Reset
-      } else {
-        // Flat static tech grids in idle state
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-        ctx.lineWidth = 0.5;
-        for (let x = 0; x < canvas.width; x += 20) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, canvas.height);
-          ctx.stroke();
-        }
-        for (let y = 0; y < canvas.height; y += 20) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(canvas.width, y);
-          ctx.stroke();
-        }
-      }
-
-      animationRef.current = requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      cancelAnimationFrame(animationRef.current);
-    };
-  }, [status]);
 
   /**
    * Handle file selection
@@ -395,7 +285,7 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
 
       {/* File metadata bar */}
       {file && (
-        <Card variant="outlined" className="p-4 flex items-center justify-between border-2 border-[hsl(var(--color-primary)/0.25)] rounded-2xl">
+        <Card variant="outlined" className="folio-panel flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[hsl(var(--color-primary)/0.1)] flex items-center justify-center">
               <svg className="w-5 h-5 text-[hsl(var(--color-primary))]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -416,11 +306,11 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
 
       {/* Primary Workspace */}
       {file && status !== 'complete' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           
           {/* LEFT: OCR Options */}
           <div className="lg:col-span-7 flex flex-col justify-between">
-            <Card variant="default" className="flex-1 p-6 rounded-[2rem] border border-white/20 dark:border-zinc-800/40 bg-white/40 dark:bg-black/30 backdrop-blur-md flex flex-col justify-between shadow-xl space-y-6">
+            <Card variant="default" className="flex-1 folio-panel flex flex-col justify-between space-y-6">
               
               <div className="space-y-4 flex-1">
                 <div className="border-b border-[hsl(var(--color-border))] pb-3">
@@ -440,6 +330,7 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
                       <button
                         key={lang}
                         type="button"
+                        aria-pressed={languages.includes(lang)}
                         onClick={() => toggleLanguage(lang)}
                         disabled={isProcessing}
                         className={`
@@ -537,7 +428,7 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
                 <Button
                   variant="primary"
                   size="lg"
-                  className="w-full py-4 font-bold shadow-lg flex items-center justify-center gap-2"
+                  className="w-full py-3 font-semibold flex items-center justify-center gap-2"
                   onClick={handleOCR}
                   disabled={!canProcess}
                 >
@@ -549,44 +440,12 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
             </Card>
           </div>
 
-          {/* RIGHT: 3D Holographic Wireframe Scan visualizer */}
-          <div className="lg:col-span-5 flex flex-col justify-between">
-            <Card variant="outlined" className="flex-1 p-6 bg-zinc-950 border-2 border-dashed border-[hsl(var(--color-border))] rounded-[2rem] flex flex-col items-center justify-center relative overflow-hidden shadow-inner h-full min-h-[380px]">
-              
-              {/* Scan grid canvas */}
-              <div className="relative w-full aspect-video flex items-center justify-center z-10">
-                <canvas ref={canvasRef} className="w-full max-w-[280px] h-full" />
-                {/* Floating alert */}
-                {status === 'processing' && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <div className="px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 font-bold text-[10px] tracking-widest uppercase animate-pulse">
-                      Analyzing Pixels
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Info text box */}
-              <div className="w-full mt-4 bg-zinc-900/50 border border-zinc-800 rounded-2xl p-4 z-20 space-y-1.5">
-                <h4 className="text-[10px] font-black tracking-widest text-purple-400 uppercase flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-purple-400" />
-                  {t('ocr.advantageTitle')}
-                </h4>
-                <p className="text-[10px] text-zinc-400 leading-relaxed pl-1">
-                  {t.rich('ocr.advantageDesc', {
-                    b: (chunks) => <b>{chunks}</b>
-                  })}
-                </p>
-              </div>
-
-            </Card>
-          </div>
-
+          <DocumentProof key={file.id} file={file.file} className="lg:col-span-5 lg:order-first" />
         </div>
       )}
 
       {/* Progress Block */}
-      {isProcessing && progress > 5 && (
+      {isProcessing && (
         <ProcessingProgress
           progress={progress}
           status={status}
@@ -598,11 +457,7 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
 
       {/* Complete Outcomes screen */}
       {status === 'complete' && result && (
-        <Card variant="default" className="p-8 rounded-[2.5rem] bg-white/40 dark:bg-black/30 backdrop-blur-md border border-white/20 dark:border-zinc-800/40 text-center space-y-6 shadow-2xl">
-          <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
-            <ShieldCheck className="w-10 h-10" />
-          </div>
-
+        <Card variant="default" className="folio-panel folio-output text-center space-y-5">
           <div className="space-y-2 max-w-sm mx-auto">
             <h3 className="text-base font-extrabold text-[hsl(var(--color-foreground))]">{t('ocr.successTitle')}</h3>
             <p className="text-xs text-[hsl(var(--color-muted-foreground))]">
@@ -616,21 +471,21 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
           {/* Stats Bar */}
           {stats && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg mx-auto py-1">
-              <div className="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border border-[hsl(var(--color-border))] text-center">
+              <div className="folio-stat">
                 <p className="text-[10px] uppercase font-bold text-[hsl(var(--color-muted-foreground))]">{t('ocr.statsPages')}</p>
-                <p className="text-base font-extrabold text-[hsl(var(--color-foreground))]">{stats.pageCount || 1}</p>
+                <p className="text-base font-extrabold text-[hsl(var(--color-foreground))]">{stats.pageCount ?? '—'}</p>
               </div>
-              <div className="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border border-[hsl(var(--color-border))] text-center">
+              <div className="folio-stat">
                 <p className="text-[10px] uppercase font-bold text-[hsl(var(--color-muted-foreground))]">{t('ocr.statsWords')}</p>
-                <p className="text-base font-extrabold text-[hsl(var(--color-foreground))]">{stats.totalWords || 0}</p>
+                <p className="text-base font-extrabold text-[hsl(var(--color-foreground))]">{stats.totalWords ?? '—'}</p>
               </div>
-              <div className="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border border-[hsl(var(--color-border))] text-center">
+              <div className="folio-stat">
                 <p className="text-[10px] uppercase font-bold text-[hsl(var(--color-muted-foreground))]">{t('ocr.statsChars')}</p>
-                <p className="text-base font-extrabold text-[hsl(var(--color-foreground))]">{stats.totalChars || 0}</p>
+                <p className="text-base font-extrabold text-[hsl(var(--color-foreground))]">{stats.totalChars ?? '—'}</p>
               </div>
-              <div className="p-3 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border border-[hsl(var(--color-border))] text-center">
+              <div className="folio-stat">
                 <p className="text-[10px] uppercase font-bold text-[hsl(var(--color-muted-foreground))]">{t('ocr.statsConfidence')}</p>
-                <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">{stats.avgConfidence || 92}%</p>
+                <p className="text-base font-semibold">{stats.avgConfidence == null ? '—' : `${stats.avgConfidence}%`}</p>
               </div>
             </div>
           )}
@@ -644,7 +499,7 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
               }`}
               variant="primary"
               size="lg"
-              className="flex-1 font-bold shadow-lg min-w-[140px]"
+              className="flex-1 font-semibold min-w-[140px]"
               showFileSize
             />
 
@@ -677,7 +532,7 @@ export function OCRPDFTool({ className = '' }: OCRPDFToolProps) {
 
       {/* Pure text/JSON preview box */}
       {textPreview && (
-        <Card variant="outlined" size="lg" className="rounded-3xl shadow-sm space-y-3">
+        <Card variant="outlined" size="lg" className="folio-panel space-y-3">
           <div className="flex items-center justify-between border-b border-[hsl(var(--color-border))] pb-3">
             <div className="flex items-center gap-2">
               <FileText className="w-4 h-4 text-[hsl(var(--color-primary))]" />

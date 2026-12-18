@@ -232,23 +232,8 @@ export function generateWebPageSchema(
 ): WebPageSchema {
   const languageMap: Record<Locale, string> = {
     en: 'en-US',
-    ja: 'ja-JP',
-    ko: 'ko-KR',
-    es: 'es-ES',
-    fr: 'fr-FR',
-    de: 'de-DE',
     zh: 'zh-CN',
-    'zh-TW': 'zh-TW',
-    pt: 'pt-BR',
-    ar: 'ar-AR',
-    he: 'he-IL',
-    it: 'it-IT',
-    id: 'id-ID',
-    vi: 'vi-VN',
-    ro: 'ro-RO',
-    pl: 'pl-PL',
-    cs: 'cs-CZ',
-    hi: 'hi-IN',
+    ja: 'ja-JP',
   };
 
   return {
@@ -372,7 +357,6 @@ export function generateToolPageStructuredData(
   const breadcrumb = generateBreadcrumbSchema(
     [
       { name: 'Home', path: '' },
-      { name: 'Tools', path: '/tools' },
       { name: content.title, path: `/tools/${tool.slug}` },
     ],
     locale

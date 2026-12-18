@@ -311,7 +311,21 @@ describe('OCRProcessor', () => {
       expect(result.result).toBeInstanceOf(Blob);
       expect(result.metadata?.totalWords).toBeGreaterThan(0);
       expect(result.metadata?.totalChars).toBeGreaterThan(0);
-      expect(result.metadata?.avgConfidence).toBeGreaterThan(0);
+      expect(result.metadata?.avgConfidence).toBeUndefined();
+    });
+
+    it('keeps measured zero confidence and excludes missing scores from the average', async () => {
+      mockRecognize.mockResolvedValueOnce({ data: { text: 'First second third', words: [
+        { text: 'First', confidence: 0, bbox: { x0: 0, y0: 0, x1: 40, y1: 12 } },
+        { text: 'second', confidence: 80, bbox: { x0: 42, y0: 0, x1: 90, y1: 12 } },
+        { text: 'third', bbox: { x0: 92, y0: 0, x1: 120, y1: 12 } },
+      ] } });
+      const result = await processor.process({
+        files: [new File(['%PDF-1.4'], 'notes.pdf', { type: 'application/pdf' })],
+        options: { languages: ['eng'], outputFormat: 'markdown', pageRange: '1' },
+      });
+      expect(result.success).toBe(true);
+      expect(result.metadata?.avgConfidence).toBe(40);
     });
 
     it('successfully processes PDF to structured json output with bounding boxes', async () => {

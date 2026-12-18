@@ -1,0 +1,1 @@
+MindHolt PDF is licensed under AGPL-3.0. The complete corresponding source code is publicly available at https://github.com/mindholt/mindholt-pdf .

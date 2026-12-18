@@ -6,6 +6,21 @@
 import { Tool } from '@/types/tool';
 import { tools } from '@/config/tools';
 
+const aliases: Record<string, string[]> = {
+  'compress-pdf': ['减小文件', '文件变小', '缩小体积', '瘦身', 'reduce size', '压缩 PDF'],
+  'pdf-to-jpg': ['PDF 转 JPG', 'PDF 转图片'],
+  'jpg-to-pdf': ['JPG 转 PDF', '图片转 PDF'],
+  'pdf-to-docx': ['PDF 转 Word', 'PDF 转 DOCX'],
+  'add-watermark': ['添加水印'],
+  'page-numbers': ['添加页码'],
+  'merge-pdf': ['合并 PDF', '拼接', '合成一份', 'merge pdfs'],
+  'split-pdf': ['拆分 PDF', '分割', '拆开'],
+  'ocr-pdf': ['文字识别', '扫描件转文字', '识别文字'],
+  'sign-pdf': ['签署 PDF', '手写签名'],
+  'organize-pdf': ['整理页面', '调整页序', '重排'],
+  'rotate-pdf': ['旋转页面', '调整方向'],
+};
+
 /**
  * Search result with relevance score
  */
@@ -100,6 +115,9 @@ export function searchTools(
   }
 
   const results: SearchResult[] = [];
+  const compact = (value: string) => value.toLowerCase().replace(/[\s-]/g, '');
+  const key = compact(normalizedQuery);
+  if (!key) return [];
 
   for (const tool of tools) {
     // Get localized title and description if available
@@ -108,18 +126,20 @@ export function searchTools(
     const description = localized?.description || '';
 
     // Search in tool name
-    const nameScore = fuzzyMatch(normalizedQuery, toolName);
+    const names = [tool.slug, toolName, ...(aliases[tool.id] || [])].map(compact);
+    const nameScore = names.includes(key) ? 1 : names.some(name => name.includes(key))
+      ? 0.95 : Math.min(0.69, fuzzyMatch(normalizedQuery, toolName));
 
     // Search in slug
-    const slugScore = fuzzyMatch(normalizedQuery, tool.slug.replace(/-/g, ' '));
+    const slugScore = Math.min(0.69, fuzzyMatch(normalizedQuery, tool.slug.replace(/-/g, ' ')));
 
     // Search in description
-    const descriptionScore = description ? fuzzyMatch(normalizedQuery, description) : 0;
+    const descriptionScore = compact(description).includes(key) ? 0.8 : 0;
 
     // Search in features (original English features as fallback/addition)
     let featuresScore = 0;
     for (const feature of tool.features) {
-      const featureScore = fuzzyMatch(normalizedQuery, feature.replace(/-/g, ' '));
+      const featureScore = compact(feature).includes(key) ? 0.85 : 0;
       featuresScore = Math.max(featuresScore, featureScore);
     }
 
@@ -143,7 +163,7 @@ export function searchTools(
     }
 
     // Only include results with a minimum score threshold
-    if (bestScore >= 0.1) {
+    if (bestScore >= 0.3) {
       results.push({
         tool,
         score: bestScore,
@@ -155,7 +175,7 @@ export function searchTools(
   // Sort by score descending
   results.sort((a, b) => b.score - a.score);
 
-  return results;
+  return results[0]?.score >= 0.7 ? results.filter(result => result.score >= 0.7) : results;
 }
 
 /**

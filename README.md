@@ -1,4 +1,4 @@
-# PDFCraft
+# MindHolt PDF
 
 <div align="center">
   <img src="public/images/logo.png" alt="PDFCraft Logo" width="120" height="120" />
@@ -403,7 +403,9 @@ Their project served as a significant inspiration and reference for our core log
 
 ## 📄 License
 
-This project is licensed under the AGPL-3.0 License - see the [LICENSE](LICENSE) file for details.
+MindHolt PDF is licensed under AGPL-3.0; see [LICENSE](LICENSE). Third-party software and bundled browser assets retain their own licenses. See the online [licenses and source page](/licenses/) for the direct dependencies and browser-distributed notices.
+
+Corresponding source for the deployed service (`https://pdf.mindholt.com/`) is publicly hosted at [github.com/mindholt/mindholt-pdf](https://github.com/mindholt/mindholt-pdf) in accordance with GNU AGPL-3.0 §13.
 
 ---
 

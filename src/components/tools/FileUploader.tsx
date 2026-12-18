@@ -2,8 +2,9 @@
 
 import React, { useCallback, useRef, useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { UploadCloud, File, Plus, X, Lock, Loader2 } from 'lucide-react';
+import { FilePlus2, Plus, X, Lock, Loader2 } from 'lucide-react';
 import { isTauri } from '@/lib/tauri-bridge';
+import { consumePendingPdfFiles } from '@/lib/storage/pending-files';
 
 export interface FileUploaderProps {
   /** Accepted file types (MIME types or extensions) */
@@ -24,6 +25,7 @@ export interface FileUploaderProps {
   disabled?: boolean;
   /** Custom label text */
   label?: string;
+  compact?: boolean;
   /** Custom description text */
   description?: string;
 }
@@ -62,6 +64,7 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
   className = '',
   disabled = false,
   label,
+  compact = false,
   description,
 }) => {
   const t = useTranslations('common');
@@ -292,6 +295,15 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
     }
   }, [disabled, validateFiles, onError, onFilesSelected]);
 
+  // Auto-consume any PDF dropped on the homepage Dropzone-First workbench
+  useEffect(() => {
+    const pending = consumePendingPdfFiles();
+    if (pending && pending.length > 0) {
+      void handleFiles(multiple ? pending : [pending[0]]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -518,29 +530,14 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
     };
   }, []);
 
-  const baseStyles = `
-    relative flex flex-col items-center justify-center
-    w-full min-h-[250px] p-10
-    border-2 border-dashed
-    rounded-[2rem]
-    transition-all duration-300
-    cursor-pointer
-    group
-  `;
-
-  // Dynamic styles based on state
+  const baseStyles = `relative flex items-center justify-center w-full border border-dashed
+    rounded-2xl cursor-pointer transition-colors
+    ${compact ? 'gap-2 p-4' : 'flex-col py-7 px-4'}`;
   const stateStyles = disabled
-    ? 'border-[hsl(var(--color-muted))] bg-[hsl(var(--color-muted)/0.3)] cursor-not-allowed opacity-50'
+    ? 'cursor-not-allowed opacity-50'
     : isDragging
-      ? 'border-[hsl(var(--color-primary))] bg-[hsl(var(--color-primary)/0.05)] scale-[1.01] shadow-2xl shadow-primary/10'
-      : `
-      border-[hsl(var(--color-border))] 
-      bg-[hsl(var(--color-card)/0.5)] 
-      hover:border-[hsl(var(--color-primary))] 
-      hover:bg-[hsl(var(--color-background))] 
-      hover:shadow-xl hover:shadow-[hsl(var(--color-primary)/0.05)]
-      glass-card
-    `;
+      ? 'border-[hsl(var(--color-primary))] bg-[hsl(var(--color-primary)/0.12)]'
+      : 'border-[hsl(var(--color-primary)/0.38)] bg-[hsl(var(--color-primary)/0.055)] hover:bg-[hsl(var(--color-primary)/0.09)]';
 
   return (
     <div
@@ -549,7 +546,8 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
       tabIndex={disabled ? -1 : 0}
       aria-label={label || t('buttons.upload')}
       aria-disabled={disabled}
-      className={`${baseStyles} ${stateStyles} ${className}`.trim()}
+      data-dragging={isDragging}
+      className={`${baseStyles} ${stateStyles} ${compact ? '' : 'pdf-drop'} ${className}`.trim()}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       onDragEnter={handleDragEnter}
@@ -569,54 +567,46 @@ export const FileUploader: React.FC<FileUploaderProps> = ({
         disabled={disabled}
       />
 
-      {/* Decorative background blob */}
-      <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[hsl(var(--color-primary)/0.03)] rounded-full blur-3xl" />
-      </div>
-
-      {/* Upload icon */}
-      <div className={`
-        mb-6 p-4 rounded-full transition-transform duration-300 group-hover:scale-110
-        ${isDragging ? 'bg-[hsl(var(--color-primary)/0.1)] text-[hsl(var(--color-primary))]' : 'bg-[hsl(var(--color-muted))] text-[hsl(var(--color-muted-foreground))] group-hover:bg-[hsl(var(--color-primary)/0.1)] group-hover:text-[hsl(var(--color-primary))]'}
-      `}>
-        <UploadCloud className="w-10 h-10" aria-hidden="true" />
-      </div>
-
-      {/* Label */}
-      <p className="text-xl font-semibold text-[hsl(var(--color-foreground))] mb-3 text-center">
+      <FilePlus2 className="text-[hsl(var(--color-primary))]" size={compact ? 18 : 32} aria-hidden="true" />
+      <p className={`font-semibold text-center ${compact ? 'text-sm' : 'text-lg mt-3 mb-2'}`}>
         {label || t('buttons.upload')}
       </p>
 
-      {/* Description */}
-      <div className="text-sm text-[hsl(var(--color-muted-foreground))] text-center max-w-sm leading-relaxed">
-        {description || (
-          <>
-            <p className="mb-2">{t('fileUploader.dragDrop')}</p>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[hsl(var(--color-muted)/0.5)] text-xs font-medium">
-              <span className="opacity-70">{t('fileUploader.support')}:</span>
-              <span>{accept && accept.length > 0 ? accept.join(', ') : t('fileUploader.paste')}</span>
-              {maxSize && maxSize !== Infinity && (
-                <span className="ml-1 opacity-70">
-                  ({Math.round(maxSize / (1024 * 1024))}MB)
-                </span>
-              )}
-            </div>
-          </>
-        )}
-      </div>
+      {!compact && (
+        <>
+          {/* Description */}
+          <div className="text-sm text-[hsl(var(--color-muted-foreground))] text-center max-w-xl leading-relaxed">
+            {description || (
+              <>
+                <p className="mb-2">{t('fileUploader.dragDrop')}</p>
+                <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[hsl(var(--color-muted)/0.5)] text-xs font-medium">
+                  <span className="opacity-70">{t('fileUploader.support')}:</span>
+                  <span>{accept && accept.length > 0 ? accept.join(', ') : t('fileUploader.paste')}</span>
+                  {maxSize && maxSize !== Infinity && (
+                    <span className="ml-1 opacity-70">
+                      ({Math.round(maxSize / (1024 * 1024))}MB)
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
 
-      {/* File info hints - only show when multiple files allowed */}
-      {multiple && (
-        <div className="mt-6 flex flex-wrap gap-2 justify-center">
-          <span className="text-xs px-2 py-1 rounded-md bg-[hsl(var(--color-muted))] text-[hsl(var(--color-muted-foreground))]">
-            Max files: {maxFiles}
-          </span>
-        </div>
+          {/* File info hints - only show when multiple files allowed */}
+          {multiple && (
+            <div className="mt-2 flex flex-wrap gap-2 justify-center">
+              <span className="text-xs px-2 py-1 rounded-md bg-[hsl(var(--color-muted))] text-[hsl(var(--color-muted-foreground))]">
+                Max files: {maxFiles}
+              </span>
+            </div>
+          )}
+
+        </>
       )}
 
       {/* Drag overlay */}
       {isDragging && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[hsl(var(--color-background)/0.9)] backdrop-blur-sm rounded-[2rem] z-10 transition-opacity duration-200">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[hsl(var(--color-background)/0.9)] backdrop-blur-sm rounded-2xl z-10 transition-opacity duration-200">
           <div className="p-4 rounded-full bg-[hsl(var(--color-primary)/0.1)] text-[hsl(var(--color-primary))] mb-4 motion-safe:animate-bounce">
             <Plus className="w-8 h-8" />
           </div>

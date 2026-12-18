@@ -107,10 +107,10 @@ export default function PrivacyPageClient({ locale }: PrivacyPageClientProps) {
                 {t('common.brand')} is a client-side application. This means:
               </p>
               <ul className="list-disc pl-6 space-y-2 text-[hsl(var(--color-muted-foreground))] mb-4">
-                <li>All PDF processing happens directly in your web browser</li>
-                <li>Your files are never uploaded to our servers or any third-party servers</li>
-                <li>We cannot see, access, or store your documents</li>
-                <li>Your files remain on your device at all times</li>
+                <li>Core PDF editing, page organization, and conversion run locally in your browser.</li>
+                <li>Optional online AI, remote-signature, and timestamp services send the disclosed fields to their configured endpoints only when you choose those actions.</li>
+                <li>Locally opened files are not automatically uploaded to MindHolt servers.</li>
+                <li>Browser preferences remain on this device unless you export or explicitly send them elsewhere.</li>
               </ul>
 
               <h2 className="text-2xl font-bold text-[hsl(var(--color-foreground))] mt-8 mb-4">
@@ -120,15 +120,14 @@ export default function PrivacyPageClient({ locale }: PrivacyPageClientProps) {
                 3.1 Your Files
               </h3>
               <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
-                <strong>We do not collect your files.</strong> When you use our PDF tools, your files 
-                are processed entirely within your browser. They are never transmitted to our servers.
+                <strong>Local tools process files in your browser.</strong> Optional online AI, remote signing, cloud presets, update checks, or user-configured services may receive a prompt, file, update request, telemetry, or other fields disclosed by that feature. Review the destination and in-product notice before use.
               </p>
 
               <h3 className="text-xl font-semibold text-[hsl(var(--color-foreground))] mt-6 mb-3">
                 3.2 Usage Data
               </h3>
               <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
-                We may collect anonymous usage statistics to improve our service, such as:
+                Depending on the deployment configuration, the hosting platform, updater, or analytics provider may process request and usage metadata such as:
               </p>
               <ul className="list-disc pl-6 space-y-2 text-[hsl(var(--color-muted-foreground))] mb-4">
                 <li>Which tools are most popular</li>
@@ -137,7 +136,7 @@ export default function PrivacyPageClient({ locale }: PrivacyPageClientProps) {
                 <li>Device type (desktop, mobile, tablet)</li>
               </ul>
               <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
-                This data is aggregated and anonymized. It cannot be used to identify you personally.
+                The exact providers, retention, and aggregation depend on deployment configuration. Operators should update this notice to match enabled services; do not assume every deployment uses identical analytics.
               </p>
 
               <h2 className="text-2xl font-bold text-[hsl(var(--color-foreground))] mt-8 mb-4">
@@ -173,21 +172,18 @@ export default function PrivacyPageClient({ locale }: PrivacyPageClientProps) {
                 6. Third-Party Services
               </h2>
               <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
-                {t('common.brand')} does not share your data with third parties. We do not use:
+                Core local processing does not send documents to a PDF processing server. Optional services selected by you, and deployment-level infrastructure, may contact their configured endpoints:
               </p>
               <ul className="list-disc pl-6 space-y-2 text-[hsl(var(--color-muted-foreground))] mb-4">
-                <li>Third-party analytics that track individual users</li>
-                <li>Advertising networks</li>
-                <li>Social media tracking pixels</li>
-                <li>External file processing services</li>
+                <li>AI generation, remote signing, and timestamp services when you select those features</li>
+                <li>Update metadata services and analytics/error monitoring when enabled by the deployment</li>
               </ul>
 
               <h2 className="text-2xl font-bold text-[hsl(var(--color-foreground))] mt-8 mb-4">
                 7. Data Security
               </h2>
               <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
-                Since your files never leave your device, they are protected by your own device&apos;s 
-                security measures. We recommend:
+                Locally processed files remain subject to your device and browser security. When using an online feature, only send material you are authorized to disclose. We recommend:
               </p>
               <ul className="list-disc pl-6 space-y-2 text-[hsl(var(--color-muted-foreground))] mb-4">
                 <li>Using an up-to-date browser</li>
@@ -199,9 +195,7 @@ export default function PrivacyPageClient({ locale }: PrivacyPageClientProps) {
                 8. Your Rights
               </h2>
               <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
-                Since we don&apos;t collect personal data, there is no personal data to access, correct, 
-                or delete. You can clear your browser&apos;s local storage at any time to remove any 
-                preferences stored by {t('common.brand')}.
+                Preferences and recent-work metadata stored in this browser can be cleared from local storage. Data sent to an optional external service is governed by that service&apos;s terms and privacy policy.
               </p>
 
               <h2 className="text-2xl font-bold text-[hsl(var(--color-foreground))] mt-8 mb-4">

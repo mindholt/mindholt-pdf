@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import {
@@ -26,6 +27,7 @@ export function SignatureLibraryModal({
   viewerWindow,
   onOpenExtractor,
 }: SignatureLibraryModalProps) {
+  const t = useTranslations('tools.signPdf');
   const [signatures, setSignatures] = useState<PDFCraftSignature[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -50,11 +52,11 @@ export function SignatureLibraryModal({
 
     const name = file.name.replace(/\.[^/.]+$/, '');
     const saved = saveSignature({
-      name: name || '签名图片',
+      name: name || t('signatureImage'),
       dataUrl: loaded.dataUrl,
       width: loaded.width || 300,
       height: loaded.height || 150,
-      sourceDoc: '本地图片导入',
+      sourceDoc: t('importedImage'),
     });
     loadList();
 
@@ -117,7 +119,7 @@ export function SignatureLibraryModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="签名库管理"
+      title={t('library')}
       size="lg"
       className="!max-w-2xl"
     >
@@ -132,16 +134,16 @@ export function SignatureLibraryModal({
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-[hsl(var(--color-muted-foreground))]">
-            已保存 {signatures.length} 个个性化手写签名与印章，可随时重用或应用到文档。
+            {t('savedCount', { count: signatures.length })}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="primary"
               size="sm"
               onClick={() => fileInputRef.current?.click()}
               className="text-xs"
             >
-              🖼️ 上传图片签名
+              {t('importImage')}
             </Button>
             <Button
               variant="outline"
@@ -152,7 +154,7 @@ export function SignatureLibraryModal({
               }}
               className="text-xs"
             >
-              ➕ 从已签署 PDF 提取
+              {t('extractFromPdf')}
             </Button>
           </div>
         </div>
@@ -172,29 +174,10 @@ export function SignatureLibraryModal({
                 d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
               />
             </svg>
-            <p className="text-sm font-medium text-gray-700 mb-1">暂无已保存的签名</p>
+            <p className="text-sm font-medium mb-1">{t('emptyLibrary')}</p>
             <p className="text-xs text-gray-500 mb-4 max-w-sm mx-auto">
-              您可以直接上传本地透明 PNG / JPG 签名图片，或上传已在 Adobe Acrobat 中签署过的文件提取签名。
+              {t('extractDescription')}
             </p>
-            <div className="flex items-center justify-center gap-3">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                🖼️ 上传签名图片 (PNG/JPG)
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  onClose();
-                  onOpenExtractor();
-                }}
-              >
-                从已签署 PDF 提取
-              </Button>
-            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -229,7 +212,7 @@ export function SignatureLibraryModal({
                       type="button"
                       onClick={() => handleDelete(sig.id)}
                       className="text-gray-400 hover:text-red-500 text-xs px-1"
-                      title="删除"
+                      aria-label={t('deleteSignature', { name: sig.name })}
                     >
                       ✕
                     </button>
@@ -248,7 +231,7 @@ export function SignatureLibraryModal({
                       className="flex-1 text-xs py-1 h-auto"
                       onClick={() => handleApply(sig)}
                     >
-                      直接盖章
+                      {t('apply')}
                     </Button>
                   )}
                   <Button
@@ -257,7 +240,7 @@ export function SignatureLibraryModal({
                     className="text-xs py-1 h-auto px-2"
                     onClick={() => handleCopy(sig)}
                   >
-                    {copiedId === sig.id ? '已复制' : '复制'}
+                    {t(copiedId === sig.id ? 'copied' : 'copy')}
                   </Button>
                   <Button
                     variant="ghost"
@@ -265,7 +248,7 @@ export function SignatureLibraryModal({
                     className="text-xs py-1 h-auto px-2"
                     onClick={() => handleDownload(sig)}
                   >
-                    下载
+                    {t('download')}
                   </Button>
                 </div>
               </div>

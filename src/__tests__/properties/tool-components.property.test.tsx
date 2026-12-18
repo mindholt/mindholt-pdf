@@ -233,6 +233,8 @@ describe('Tool Page Property Tests', () => {
             // Tool page should be rendered
             const toolPage = screen.getByTestId('tool-page');
             expect(toolPage).toBeInTheDocument();
+            expect(toolPage.querySelector('nav[aria-label="Breadcrumb"]')).toBeNull();
+            expect(toolPage.querySelector('details.pdf-reference')).not.toHaveAttribute('open');
             
             // Header section should be present
             const header = screen.getByTestId('tool-page-header');
@@ -259,6 +261,7 @@ describe('Tool Page Property Tests', () => {
             expect(faq).toBeInTheDocument();
             const faqList = screen.getByTestId('faq-list');
             expect(faqList.children.length).toBeGreaterThanOrEqual(3);
+            expect(faqList.querySelectorAll('details > summary')).toHaveLength(content.faq.length);
             
             unmount();
             return true;
@@ -309,6 +312,7 @@ describe('Tool Page Property Tests', () => {
             
             const relatedToolsGrid = screen.getByTestId('related-tools-grid');
             expect(relatedToolsGrid.children.length).toBeGreaterThanOrEqual(2);
+            expect(relatedToolsGrid.querySelector('a [role="button"], a button, a [tabindex="0"]')).toBeNull();
             
             unmount();
             return true;

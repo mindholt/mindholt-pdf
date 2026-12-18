@@ -10,7 +10,6 @@ import {
   Download,
   Printer,
   X,
-  Sparkles,
   LayoutGrid,
   CheckCircle2,
   AlertCircle,
@@ -28,6 +27,7 @@ import {
 import JSZip from 'jszip';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { consumePendingPdfFiles } from '@/lib/storage/pending-files';
 import { StudioLeftRail } from './StudioLeftRail';
 import { StudioToolDrawer } from './StudioToolDrawer';
 import { StudioDirectEditor } from './StudioDirectEditor';
@@ -286,6 +286,12 @@ export const PDFStudio: React.FC<PDFStudioProps> = ({
     },
     [notify, isZh]
   );
+
+  useEffect(() => {
+    if (initialFile) return;
+    const pending = consumePendingPdfFiles();
+    if (pending) handleAddFiles(pending);
+  }, [handleAddFiles, initialFile]);
 
   const handleLoadFile = useCallback(
     (selectedFile: File) => {
@@ -839,11 +845,9 @@ export const PDFStudio: React.FC<PDFStudioProps> = ({
             className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0"
             title={isZh ? '返回首页' : 'Home'}
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[hsl(var(--color-primary))] to-[hsl(var(--color-accent))] shadow-sm">
-              <Sparkles className="h-4 w-4 text-white" />
-            </div>
+            <img src={withBasePath('/favicon.svg')} width="28" height="28" alt="" />
             <span className="font-bold text-sm tracking-tight hidden sm:inline text-[hsl(var(--color-foreground))]">
-              PDFCraft <span className="text-[hsl(var(--color-primary))] font-medium">Studio</span>
+              MindHolt PDF <span className="text-[hsl(var(--color-primary))] font-medium">{isZh ? '页面编辑器' : 'Studio'}</span>
             </span>
           </Link>
 
@@ -1238,7 +1242,7 @@ export const PDFStudio: React.FC<PDFStudioProps> = ({
               </div>
 
               <h2 className="text-xl font-bold text-[hsl(var(--color-foreground))] mb-2">
-                {isZh ? '导入 PDF 开启 Studio 工作台' : 'Import PDF to Launch Studio Workspace'}
+                {isZh ? '选择 PDF 进入页面编辑器' : 'Import PDF to Launch Studio Workspace'}
               </h2>
               <p className="text-xs text-[hsl(var(--color-muted-foreground))] mb-6 leading-relaxed">
                 {isZh

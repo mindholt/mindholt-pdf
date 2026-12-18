@@ -1,53 +1,53 @@
 @import "tailwindcss";
 
-/* PDFCraft Design System - CSS Variables for Theming */
+/* MindHolt PDF Design System — Document workbench */
 :root {
-  /* Primary Colors - Deep Blue/Indigo for trust and modern tech feel */
-  --color-primary: 226 71% 55%; /* #3b82f6 - slightly more vibrant */
+  /* Primary Colors - Cobalt */
+  --color-primary: 228 78% 52%;
   --color-primary-foreground: 0 0% 100%;
-  --color-primary-hover: 226 71% 45%;
+  --color-primary-hover: 228 76% 43%;
   
-  /* Secondary Colors - Slate for neutral elements */
-  --color-secondary: 215 20% 90%;
-  --color-secondary-foreground: 215 25% 15%;
-  --color-secondary-hover: 215 20% 80%;
+  /* Secondary Colors - Warm Stone Neutrals */
+  --color-secondary: 222 32% 93%;
+  --color-secondary-foreground: 222 42% 14%;
+  --color-secondary-hover: 222 30% 88%;
   
-  /* Accent Colors - Teal/Cyan for highlights */
-  --color-accent: 172 66% 50%;
+  /* Accent Colors - Ink */
+  --color-accent: 228 76% 44%;
   --color-accent-foreground: 0 0% 100%;
   
   /* Background Colors */
-  --color-background: 210 40% 98%; /* Slightly off-white for depth */
-  --color-foreground: 222 47% 11%;
+  --color-background: 220 27% 98%;
+  --color-foreground: 222 42% 14%;
   
   /* Muted Colors */
-  --color-muted: 210 40% 96%;
-  --color-muted-foreground: 215 16% 47%;
+  --color-muted: 220 29% 95%;
+  --color-muted-foreground: 218 9% 39%;
   
   /* Card Colors */
   --color-card: 0 0% 100%;
-  --color-card-foreground: 222 47% 11%;
+  --color-card-foreground: 222 42% 14%;
   
-  /* Border Colors */
-  --color-border: 214 32% 91%;
-  --color-input: 214 32% 91%;
-  --color-ring: 226 71% 55%;
+  /* Border Colors - Crisp Swiss Hairlines */
+  --color-border: 220 24% 89%;
+  --color-input: 220 20% 82%;
+  --color-ring: 228 78% 52%;
   
   /* Destructive Colors */
-  --color-destructive: 0 84% 60%;
+  --color-destructive: 0 74% 50%;
   --color-destructive-foreground: 0 0% 100%;
   
   /* Success Colors */
-  --color-success: 142 76% 36%;
+  --color-success: 145 68% 32%;
   --color-success-foreground: 0 0% 100%;
   
   /* Warning Colors */
-  --color-warning: 38 92% 50%;
+  --color-warning: 36 90% 48%;
   --color-warning-foreground: 0 0% 100%;
   
-  /* Typography */
-  --font-sans: var(--font-inter, 'Inter'), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains-mono, 'JetBrains Mono'), 'Fira Code', Consolas, monospace;
+  /* Typography — MindHolt Swiss System Stack */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Fira Code", monospace;
   
   /* Spacing Scale */
   --spacing-xs: 0.25rem;
@@ -58,19 +58,19 @@
   --spacing-2xl: 3rem;
   --spacing-3xl: 4rem;
   
-  /* Border Radius */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  /* Border Radius — Swiss Architectural Crispness */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
   --radius-full: 9999px;
   
-  /* Shadows - Layered, smoother shadows for depth */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --shadow-inner: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+  /* Shadows — Restrained Hairline Depth (Zero SaaS Bloat) */
+  --shadow-sm: 0 1px 2px 0 rgb(16 16 18 / 0.03);
+  --shadow-md: 0 2px 6px -1px rgb(16 16 18 / 0.05);
+  --shadow-lg: 0 6px 16px -4px rgb(16 16 18 / 0.07);
+  --shadow-xl: 0 10px 24px -6px rgb(16 16 18 / 0.09);
+  --shadow-inner: inset 0 1px 2px 0 rgb(16 16 18 / 0.04);
   
   /* Transitions */
   --transition-fast: 150ms;
@@ -81,29 +81,29 @@
 /* Dark Mode Theme */
 .dark {
   color-scheme: dark;
-  --color-primary: 226 71% 60%;
-  --color-primary-foreground: 222 47% 11%;
-  --color-primary-hover: 226 71% 70%;
+  --color-primary: 224 100% 74%;
+  --color-primary-foreground: 222 42% 12%;
+  --color-primary-hover: 224 100% 80%;
   
-  --color-secondary: 215 20% 20%;
-  --color-secondary-foreground: 210 40% 98%;
-  --color-secondary-hover: 215 20% 30%;
+  --color-secondary: 222 18% 18%;
+  --color-secondary-foreground: 216 20% 95%;
+  --color-secondary-hover: 222 18% 24%;
   
-  --color-accent: 172 66% 50%;
-  --color-accent-foreground: 222 47% 11%;
+  --color-accent: 224 100% 74%;
+  --color-accent-foreground: 0 0% 100%;
   
-  --color-background: 222 47% 7%; /* Darker background for more contrast */
-  --color-foreground: 210 40% 98%;
+  --color-background: 220 19% 6%;
+  --color-foreground: 216 20% 95%;
   
-  --color-muted: 217 33% 13%;
-  --color-muted-foreground: 215 20% 65%;
+  --color-muted: 223 20% 13%;
+  --color-muted-foreground: 218 12% 64%;
   
-  --color-card: 222 47% 10%;
-  --color-card-foreground: 210 40% 98%;
+  --color-card: 222 20% 10%;
+  --color-card-foreground: 216 20% 95%;
   
-  --color-border: 217 33% 15%;
-  --color-input: 217 33% 15%;
-  --color-ring: 226 71% 60%;
+  --color-border: 222 16% 18%;
+  --color-input: 222 16% 18%;
+  --color-ring: 224 100% 74%;
 }
 
 /* Base Styles */
@@ -185,58 +185,34 @@ select option {
   outline: none;
 }
 
-/* Glassmorphism Utilities */
+/* MindHolt Hairline Surface Utilities (Replaces SaaS Glass/Gradient Effects) */
 .glass {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: hsl(var(--color-card) / 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid hsl(var(--color-border));
 }
 
 .dark .glass {
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: hsl(var(--color-card) / 0.94);
+  border: 1px solid hsl(var(--color-border));
 }
 
 .glass-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4));
-  backdrop-filter: blur(5px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  background: hsl(var(--color-card));
+  border: 1px solid hsl(var(--color-border));
+  box-shadow: none;
 }
 
 .dark .glass-card {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.4));
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  background: hsl(var(--color-card));
+  border: 1px solid hsl(var(--color-border));
+  box-shadow: none;
 }
 
-/* Animations */
-@keyframes blob {
-  0% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(30px, -50px) scale(1.1); }
-  66% { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-
-.animate-blob {
-  animation: blob 7s infinite;
-}
-
-.animation-delay-2000 {
-  animation-delay: 2s;
-}
-
-.animation-delay-4000 {
-  animation-delay: 4s;
-}
-
-/* Gradient Text */
+/* Editorial Accent Text (Zero Rainbow Gradient) */
 .text-gradient {
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-image: linear-gradient(to right, hsl(var(--color-primary)), hsl(var(--color-accent)));
+  color: hsl(var(--color-primary));
 }
 
 /* Screen reader only utility */
@@ -322,3 +298,70 @@ select option {
 .scroll-smooth { scroll-behavior: smooth; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+/* PDF tool directory and workbench */
+.pdf-tool {
+  display: flex;
+  align-items: center;
+  border: 1px solid hsl(var(--color-border));
+  background: hsl(var(--color-card));
+  border-radius: 14px;
+  transition: box-shadow .18s, border-color .18s;
+}
+.pdf-tool:hover {
+  border-color: hsl(var(--color-primary) / .45);
+  box-shadow: 0 5px 15px #2439630d;
+}
+.pdf-tool > a {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  gap: 16px;
+  padding: 22px 18px;
+  border-radius: inherit;
+}
+.pdf-tool > button { margin-inline-end: 10px; }
+.pdf-tool h3 { font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.pdf-tool p {
+  margin-top: 5px;
+  color: hsl(var(--color-muted-foreground));
+  font-size: 13px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pdf-symbol {
+  color: #335be0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 44px;
+  padding-top: 5px;
+  background: linear-gradient(150deg, color-mix(in srgb,currentColor 9%,white),color-mix(in srgb,currentColor 28%,white));
+  border-radius: 5px;
+  clip-path: polygon(0 0, 69% 0, 100% 25%, 100% 100%, 0 100%);
+  transition: transform .18s;
+}
+.pdf-symbol::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  border-bottom-left-radius: 4px;
+  background: currentColor;
+  opacity: .7;
+}
+.pdf-tool:hover .pdf-symbol { transform: rotate(-6deg) translateY(-2px); }
+.pdf-symbol[data-group="edit-annotate"], .pdf-symbol[data-tool="split-pdf"] {color: #b84826;}
+.pdf-symbol[data-group="optimize-repair"], .pdf-symbol[data-tool="sign-pdf"], .pdf-symbol[data-group="convert-from-pdf"] {color: #007d66;}
+.pdf-symbol[data-group="secure-pdf"], .pdf-symbol[data-tool="organize-pdf"], .pdf-symbol[data-tool="ocr-pdf"] {color: #7540bf;}
+.pdf-symbol[data-group="convert-to-pdf"], .pdf-symbol[data-tool="page-numbers"] {color: #aa6100;}
+.pdf-symbol[data-tool="add-watermark"] {color:#1971ba;}

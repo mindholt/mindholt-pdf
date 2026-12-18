@@ -256,23 +256,8 @@ export function generateContactMetadata(locale: Locale, translations?: { title: 
 export function getOpenGraphLocale(locale: Locale): string {
   const ogLocaleMap: Record<Locale, string> = {
     en: 'en_US',
-    ja: 'ja_JP',
-    ko: 'ko_KR',
-    es: 'es_ES',
-    fr: 'fr_FR',
-    de: 'de_DE',
     zh: 'zh_CN',
-    'zh-TW': 'zh_TW',
-    pt: 'pt_BR',
-    ar: 'ar_AR',
-    he: 'he_IL',
-    it: 'it_IT',
-    id: 'id_ID',
-    vi: 'vi_VN',
-    ro: 'ro_RO',
-    pl: 'pl_PL',
-    cs: 'cs_CZ',
-    hi: 'hi_IN',
+    ja: 'ja_JP',
   };
   return ogLocaleMap[locale] || 'en_US';
 }

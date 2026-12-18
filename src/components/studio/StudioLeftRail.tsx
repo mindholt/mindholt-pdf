@@ -266,7 +266,7 @@ export const StudioLeftRail: React.FC<StudioLeftRailProps> = ({
             </div>
             <div className="flex items-baseline gap-1.5 truncate">
               <span className="text-xs font-bold text-[hsl(var(--color-foreground))] tracking-tight">
-                {isZh ? 'Studio 工具箱' : 'Studio Toolbox'}
+                {isZh ? '编辑工具' : 'Studio Toolbox'}
               </span>
               <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-[hsl(var(--color-primary)/0.1)] text-[hsl(var(--color-primary))]">
                 {STUDIO_TOOLS.length}
@@ -296,7 +296,7 @@ export const StudioLeftRail: React.FC<StudioLeftRailProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isZh ? '搜索全部 67+ 工具 (快捷键: /)...' : 'Search 67+ tools (Press /)...'}
+              placeholder={isZh ? '搜索编辑工具' : 'Search editing tools'}
               data-testid="studio-tool-search"
               className="w-full pl-8 pr-10 py-1.5 text-xs rounded-lg border border-[hsl(var(--color-border))] bg-[hsl(var(--color-background))] text-[hsl(var(--color-foreground))] placeholder:text-[hsl(var(--color-muted-foreground)/0.7)] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--color-primary)/0.25)] focus:border-[hsl(var(--color-primary))] transition-all"
             />

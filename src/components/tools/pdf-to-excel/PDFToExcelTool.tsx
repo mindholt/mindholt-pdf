@@ -2,12 +2,10 @@
 
 import React, { useState, useCallback, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { Table, Trash2, RefreshCw, CheckCircle2, AlertCircle, FileSpreadsheet } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { FileUploader } from '../FileUploader';
-import { ProcessingProgress, ProcessingStatus } from '../ProcessingProgress';
-import { DownloadButton } from '../DownloadButton';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import type { ProcessingStatus } from '../ProcessingProgress';
+import { OfficeExport } from '../OfficeExport';
 import { pdfToExcel } from '@/lib/pdf/processors/pdf-to-excel';
 import type { UploadedFile, ProcessOutput } from '@/types/pdf';
 
@@ -135,22 +133,13 @@ export function PDFToExcelTool({ className = '' }: PDFToExcelToolProps) {
         setProgress(0);
     }, []);
 
-    /**
-     * Format file size
-     */
-    const formatSize = (bytes: number): string => {
-        if (bytes < 1024) return `${bytes} B`;
-        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-    };
-
     const isProcessing = status === 'processing' || status === 'uploading';
-    const canConvert = file && !isProcessing;
 
     return (
         <div className={`space-y-8 ${className}`.trim()}>
             {/* File Upload Area */}
             <FileUploader
+                compact={!!file}
                 accept={['application/pdf', '.pdf']}
                 multiple={false}
                 maxFiles={1}
@@ -172,97 +161,22 @@ export function PDFToExcelTool({ className = '' }: PDFToExcelToolProps) {
                 </div>
             )}
 
-            {/* File Info */}
             {file && (
-                <Card variant="outlined" size="lg" className="glass-card">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-xl bg-[hsl(var(--color-primary)/0.1)] flex items-center justify-center text-[hsl(var(--color-primary))]">
-                                <Table className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <p className="font-semibold text-[hsl(var(--color-foreground))]">{file.file.name}</p>
-                                <p className="text-sm text-[hsl(var(--color-muted-foreground))]">{formatSize(file.file.size)}</p>
-                            </div>
-                        </div>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleRemoveFile}
-                            disabled={isProcessing}
-                            className="text-[hsl(var(--color-muted-foreground))] hover:text-red-500 hover:bg-red-50"
-                        >
-                            <Trash2 className="w-5 h-5" />
-                            <span className="sr-only">{t('buttons.remove') || 'Remove'}</span>
-                        </Button>
-                    </div>
-                </Card>
-            )}
-
-            {/* Options Info Panel */}
-            {file && (
-                <div className="bg-blue-100 text-blue-800 text-sm p-4 rounded-xl border border-blue-200 dark:bg-blue-900/40 dark:text-blue-100 dark:border-blue-700">
-                    <p className="flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4" />
-                        <span>{tTools('pdfToExcel.extractNote') || 'Each page\'s tables will be extracted to separate sheets in the Excel file.'}</span>
-                    </p>
-                </div>
-            )}
-
-            {/* Processing Progress */}
-            {isProcessing && (
-                <ProcessingProgress
-                    progress={progress}
+                <OfficeExport
+                    file={file.file}
+                    extension="xlsx"
+                    label={tTools('pdfToExcel.convertButton')}
+                    success={tTools('pdfToExcel.successMessage')}
                     status={status}
+                    progress={progress}
                     message={progressMessage}
+                    result={Array.isArray(result) ? null : result}
+                    onRemove={handleRemoveFile}
+                    onConvert={handleConvert}
                     onCancel={handleCancel}
-                    showPercentage
-                />
-            )}
-
-            {/* Action Buttons */}
-            <div className="flex flex-wrap items-center justify-center gap-4">
-                <Button
-                    variant="primary"
-                    size="lg"
-                    onClick={handleConvert}
-                    disabled={!canConvert}
-                    loading={isProcessing}
-                    className="min-w-[200px] shadow-lg hover:shadow-primary/25 transition-all hover:-translate-y-0.5"
                 >
-                    {!isProcessing && <RefreshCw className="w-5 h-5 mr-2" />}
-                    {isProcessing
-                        ? (t('status.processing') || 'Converting...')
-                        : (tTools('pdfToExcel.convertButton') || 'Convert to Excel')
-                    }
-                </Button>
-
-                {result && !Array.isArray(result) && (
-                    <DownloadButton
-                        file={result as Blob}
-                        filename={`${file?.file.name.replace(/\.pdf$/i, '')}.xlsx`}
-                        variant="secondary"
-                        size="lg"
-                        showFileSize
-                        className="min-w-[200px] shadow-lg transition-all hover:-translate-y-0.5"
-                    />
-                )}
-            </div>
-
-            {/* Success Message */}
-            {status === 'complete' && result && (
-                <div
-                    className="p-6 rounded-2xl bg-green-50/50 border border-green-200 text-green-700 text-center animate-in fade-in zoom-in-95 duration-300"
-                    role="status"
-                >
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 mb-4">
-                        <CheckCircle2 className="w-6 h-6 text-green-600" />
-                    </div>
-                    <h3 className="text-lg font-semibold mb-2">{tTools('successTitle') || 'Conversion Successful!'}</h3>
-                    <p className="text-green-800/80 max-w-md mx-auto">
-                        {tTools('pdfToExcel.successMessage') || 'Your PDF tables have been extracted to Excel.'}
-                    </p>
-                </div>
+                    <p className="text-sm leading-relaxed">{tTools('pdfToExcel.extractNote')}</p>
+                </OfficeExport>
             )}
         </div>
     );

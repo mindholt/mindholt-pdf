@@ -43,7 +43,7 @@ export const toolContentZh: Record<string, ToolContent> = {
     description: `
       <p>合并工具允许您快速轻松地将多个 PDF 文档、各类图片（JPG、PNG、WebP、BMP 等）、Office 文档（Word、Excel、PowerPoint）以及纯文本文件整合成一个连贯统一的 PDF 文件。无论是汇总商业报告、整合图文资料、合并扫描收据，还是组装汇报幻灯片，都能一站式搞定。</p>
       <p>只需上传文件，使用拖放功能按所需顺序直观排列，系统会在本地自动将图片与文档转换为高质量 PDF 页面并无缝拼接。该工具完整保留原图画质，并可智能为每个子文件生成目录书签以便于查阅。</p>
-      <p>所有转换与合并操作均在您的浏览器本地沙箱中安全运行，无需上传第三方服务器，确保私密文档绝对安全。</p>
+      <p>转换与合并在浏览器本地完成。合并前可拖动文件或使用上下移动按钮，核对顺序后再导出。</p>
     `,
     howToUse: [
       { step: 1, title: '上传多种格式文件', description: '将 PDF、图片（JPG/PNG）、Office 文档（Word/Excel/PPT）或文本文件拖放到上传区域，支持混选添加。' },
@@ -151,7 +151,7 @@ export const toolContentZh: Record<string, ToolContent> = {
     description: `
       <p>压缩PDF在保持可接受质量的同时减小PDF文档的文件大小。这对于电子邮件附件、网络上传或节省存储空间至关重要。</p>
       <p>该工具提供多种压缩级别，以平衡文件大小减少和质量保持。您可以选择激进压缩以获得最大的大小减少，或选择轻度压缩以保持更高的质量。</p>
-      <p>所有压缩都在您的浏览器中进行，确保您的文档永远不会离开您的设备。</p>
+      <p>压缩在本机完成。请保留原件，检查压缩后的图片和小字是否清晰。</p>
     `,
     howToUse: [
       { step: 1, title: '上传PDF文件', description: '拖放您的PDF文件或点击选择要压缩的文档。' },
@@ -1770,12 +1770,12 @@ export const toolContentZh: Record<string, ToolContent> = {
 
   'timestamp-pdf': {
     title: 'PDF 可信时间戳',
-    metaDescription: '为 PDF 文档添加 RFC 3161 可信时间戳。无需证书，即可在司法上确凿证明文档在特定时间点存在且未被篡改。',
+    metaDescription: '向时间戳机构发送文档摘要，获取 RFC 3161 可信时间戳。需要联网，无需个人签名证书。',
     keywords: ['pdf时间戳', 'rfc 3161', 'tsa服务器', '可信时间戳', '存在性证明'],
     description: `
-      <p>PDF 可信时间戳工具利用外部权威时间戳机构 (TSA)，为您的 PDF 文件追加符合 RFC 3161 标准的安全时间戳。这能为您的电子文件在司法、知识产权确权或合规审计上，提供无可辩驳的数学和法律凭证，客观证明该文件在某个精确的历史时间点就已完整存在且未经任何改动。</p>
+      <p>时间戳机构（TSA）对文档摘要和时间进行签名，可用于核验对应版本在该时间点已经存在。时间戳本身不证明作者身份或文件权属。</p>
       <p>支持选择 MeSign、DigiCert、Sectigo、SSL.com、FreeTSA 等全球知名时间戳服务器。整个签名操作不依赖任何个人私钥证书，轻松对文档加锁，保障长久安全性。</p>
-      <p>安全加密原则：在与外部服务器通信握手前，只会在本地计算文档的安全 SHA-256 哈希值并发送，您的文档具体内容绝对不会泄露给任何外部网络。</p>
+      <p>浏览器在本地计算摘要。时间戳请求发送的是摘要而非整份 PDF，请确认所选服务符合你的隐私要求。</p>
     `,
     howToUse: [
       { step: 1, title: '上传待签名 PDF', description: '选择并上传您要进行时间戳确权签名的 PDF 文件。' },
@@ -2544,12 +2544,12 @@ export const toolContentZh: Record<string, ToolContent> = {
 
   'digital-sign-pdf': {
     title: '数字签名',
-    metaDescription: '为PDF文档添加X.509数字签名。使用PFX、P12或PEM证书签署PDF，具有法律效力。',
+    metaDescription: '使用本地证书或远程签名服务签署 PDF。选择远程签名时，会向服务商发送签名所需的摘要和授权信息。',
     keywords: ['pdf数字签名', 'x509证书', 'pfx签名', 'p12签名', 'pem签名', '电子签名'],
     description: `
-      <p>数字签名工具允许您为PDF文档添加加密的X.509数字签名。与简单的手绘签名不同，数字签名提供法律效力和文档完整性验证。</p>
+      <p>X.509 数字签名可供接收方验证文档完整性。单独放置手写签名图片不具备此验证能力。</p>
       <p>上传您的证书文件（PFX、P12或PEM格式），输入密码，即可签署PDF。您可以添加带有自定义文本、图像和位置的可见签名，或仅用于文档完整性的不可见签名。</p>
-      <p>所有签名操作都在浏览器本地进行，您的证书和文档永远不会上传到任何服务器。</p>
+      <p>本地证书签名在浏览器中完成。远程签名需连接所选服务商；启用可信时间戳还会向时间戳机构发送摘要。</p>
     `,
     howToUse: [
       { step: 1, title: '上传PDF', description: '上传需要数字签名的PDF文档。' },
@@ -2558,13 +2558,13 @@ export const toolContentZh: Record<string, ToolContent> = {
       { step: 4, title: '签名并下载', description: '点击签名PDF应用数字签名并下载签名后的文档。' },
     ],
     useCases: [
-      { title: '法律文件', description: '使用具有法律约束力的数字签名签署合同、协议和法律文件。', icon: 'scale' },
+      { title: '法律文件', description: '按接收方的证书要求签署合同、协议等文件。', icon: 'scale' },
       { title: '商业审批', description: '数字签署发票、采购订单和审批文件以建立审计跟踪。', icon: 'briefcase' },
       { title: '文档完整性', description: '确保文档在签名后未被篡改。', icon: 'shield-check' },
     ],
     faq: [
       { question: '支持哪些证书格式？', answer: '支持PFX（.pfx）、PKCS#12（.p12）和PEM（.pem）证书格式。' },
-      { question: '签名具有法律效力吗？', answer: '是的，使用有效证书的X.509数字签名在大多数司法管辖区具有法律认可。' },
+      { question: '签名具有法律效力吗？', answer: '法律效力取决于当地法规、证书类型和文件用途。签署前请确认接收方的要求。' },
       { question: '可以添加可见签名吗？', answer: '是的，您可以添加带有自定义文本、图像、位置和样式的可见签名。' },
     ],
   },
@@ -3509,5 +3509,3 @@ export const toolContentZh: Record<string, ToolContent> = {
     ],
   },
 };
-
-

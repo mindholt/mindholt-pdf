@@ -226,7 +226,6 @@ export default async function ToolPageRoute({ params }: ToolPageParams) {
   const breadcrumbStructuredData = generateBreadcrumbSchema(
     [
       { name: 'Home', path: '' },
-      { name: 'Tools', path: '/tools' },
       { name: content.title, path: `/tools/${tool.slug}` },
     ],
     locale

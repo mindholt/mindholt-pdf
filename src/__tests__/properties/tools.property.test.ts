@@ -213,6 +213,13 @@ describe('Tool Configuration Property Tests', () => {
       );
     });
 
+    it('finds every tool by slug and prioritizes common tasks', () => {
+      for (const tool of tools) expect(searchTools(tool.slug)[0]?.tool.id).toBe(tool.id);
+      expect(searchTools('变小')[0]?.tool.id).toBe('compress-pdf');
+      expect(searchTools('PDF 转 Word')[0]?.tool.id).toBe('pdf-to-docx');
+      expect(searchTools('PDF 转 Word').some(r => r.tool.id === 'word-to-pdf')).toBe(false);
+    });
+
     it('empty query returns no results', () => {
       const emptyQueries = ['', '   ', '\t', '\n'];
       

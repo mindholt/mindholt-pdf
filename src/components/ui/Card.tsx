@@ -55,9 +55,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 
     const hoverStyles = hover
       ? `
-        hover:shadow-[var(--shadow-lg)]
         hover:border-[hsl(var(--color-primary))]
-        hover:-translate-y-0.5
+        hover:bg-[hsl(var(--color-muted)/0.35)]
       `
       : '';
 

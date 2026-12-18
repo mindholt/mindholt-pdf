@@ -19,16 +19,14 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'en',
 }));
 
-vi.mock('@/lib/pdf/loader', () => ({
-  configurePdfjsWorker: vi.fn(),
-}));
-
 vi.mock('pdfjs-dist', () => ({
   GlobalWorkerOptions: { workerSrc: 'mock-worker.js' },
   getDocument: () => ({
+    destroy: vi.fn(),
     promise: Promise.resolve({
       numPages: 3,
       getPage: async () => ({
+        cleanup: vi.fn(),
         getViewport: () => ({ width: 100, height: 150 }),
         render: () => ({ promise: Promise.resolve() }),
       }),

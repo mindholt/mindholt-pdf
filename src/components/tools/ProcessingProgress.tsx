@@ -147,10 +147,11 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
         <div className="flex items-center gap-2">
           {/* Status indicator */}
           {(status === 'uploading' || status === 'processing') && (
-            <div className="relative">
-              <div className="w-4 h-4 rounded-full bg-[hsl(var(--color-primary)/0.3)]" />
-              <div className="absolute inset-0 w-4 h-4 rounded-full bg-[hsl(var(--color-primary))] animate-ping opacity-75" />
-            </div>
+            <svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true" className="text-[hsl(var(--color-primary))] motion-safe:animate-pulse">
+              <path fill="currentColor" opacity=".35" d="M0 4h14v18H0z" />
+              <path fill="currentColor" d="M4 0h10l6 6v13H4z" />
+              <path fill="white" opacity=".8" d="M14 0v6h6M7 10h10v2H7zM7 14h6v2H7z" />
+            </svg>
           )}
           {status === 'complete' && (
             <svg

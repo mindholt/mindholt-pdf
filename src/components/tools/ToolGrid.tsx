@@ -132,7 +132,7 @@ export function ToolGrid({
                   {categoryInfo.description}
                 </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                 {categoryTools.map(tool => (
                   <ToolCard
                     key={tool.id}
@@ -149,10 +149,10 @@ export function ToolGrid({
     );
   }
 
-  // Render flat grid
+  // Flat results
   return (
     <div
-      className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 ${className}`}
+      className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 ${className}`}
       data-testid="tool-grid"
     >
       {filteredTools.map(tool => (

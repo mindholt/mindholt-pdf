@@ -5,7 +5,6 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Globe, ChevronDown, Check } from 'lucide-react';
 import { type Locale, locales, localeConfig, getLocalizedPath } from '@/lib/i18n/config';
-import { Button } from '@/components/ui/Button';
 
 export interface LanguageSelectorProps {
   currentLocale: Locale;
@@ -43,6 +42,8 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLocal
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listId = React.useId();
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const currentConfig = localeConfig[currentLocale];
@@ -60,19 +61,6 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLocal
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Close dropdown on escape key
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-        setFocusedIndex(-1);
-      }
-    };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, []);
-
   // Focus option when focusedIndex changes
   useEffect(() => {
     if (focusedIndex >= 0 && optionRefs.current[focusedIndex]) {
@@ -81,17 +69,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLocal
   }, [focusedIndex]);
 
   const handleToggle = useCallback(() => {
-    setIsOpen((prev) => {
-      if (!prev) {
-        // Find current locale index when opening
-        const currentIndex = locales.indexOf(currentLocale);
-        setFocusedIndex(currentIndex >= 0 ? currentIndex : 0);
-      } else {
-        setFocusedIndex(-1);
-      }
-      return !prev;
-    });
-  }, [currentLocale]);
+    setFocusedIndex(isOpen ? -1 : locales.indexOf(currentLocale));
+    setIsOpen(!isOpen);
+  }, [currentLocale, isOpen]);
 
   const handleButtonKeyDown = useCallback((event: React.KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
@@ -110,13 +90,14 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLocal
     
     // Navigate to the new locale path
     const newPath = getLocalizedPath(pathname, locale);
-    router.push(newPath);
+    triggerRef.current?.focus();
+    if (locale !== currentLocale) router.push(newPath + window.location.search + window.location.hash);
     
     setIsOpen(false);
     setFocusedIndex(-1);
-  }, [pathname, router]);
+  }, [pathname, router, currentLocale]);
 
-  const handleOptionKeyDown = useCallback((event: React.KeyboardEvent, locale: Locale, index: number) => {
+  const handleOptionKeyDown = useCallback((event: React.KeyboardEvent, locale: Locale) => {
     switch (event.key) {
       case 'Enter':
       case ' ':
@@ -141,10 +122,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLocal
         break;
       case 'Escape':
         event.preventDefault();
-        setIsOpen(false);
-        setFocusedIndex(-1);
-        break;
-      case 'Tab':
+        triggerRef.current?.focus();
         setIsOpen(false);
         setFocusedIndex(-1);
         break;
@@ -152,32 +130,38 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLocal
   }, [handleLanguageSelect]);
 
   return (
-    <div className="relative" ref={dropdownRef}>
-      <Button
-        variant="ghost"
-        size="sm"
+    <div className="relative" ref={dropdownRef} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) {
+        setIsOpen(false);
+        setFocusedIndex(-1);
+      }
+    }}>
+      <button
+        type="button"
+        ref={triggerRef}
+        aria-controls={isOpen ? listId : undefined}
         onClick={handleToggle}
         onKeyDown={handleButtonKeyDown}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label={t('selectLanguage')}
-        className="flex items-center gap-1.5"
+        className="inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-medium hover:bg-[hsl(var(--color-muted))] aria-expanded:bg-[hsl(var(--color-primary)/0.08)] aria-expanded:text-[hsl(var(--color-primary))]"
       >
         <Globe className="h-4 w-4" aria-hidden="true" />
-        <span className="hidden sm:inline text-sm">{currentConfig.nativeName}</span>
+        <span className="hidden sm:inline" lang={currentLocale}>{currentConfig.nativeName}</span>
         <ChevronDown 
-          className={`h-3 w-3 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`hidden sm:block h-3 w-3 transition-transform ${isOpen ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
-      </Button>
+      </button>
 
       {/* Dropdown */}
       {isOpen && (
         <div
-          className="absolute top-full right-0 mt-1 w-48 py-1 bg-[hsl(var(--color-background))] border border-[hsl(var(--color-border))] rounded-[var(--radius-lg)] shadow-lg z-50"
+          id={listId}
+          className="absolute top-full end-0 mt-2 w-48 max-w-[calc(100vw-5rem)] max-h-[min(23rem,calc(100dvh-5rem))] overflow-y-auto overscroll-contain rounded-xl border border-[hsl(var(--color-border))] bg-[hsl(var(--color-card))] p-1.5 shadow-[0_8px_28px_#13275d1f] z-50"
           role="listbox"
           aria-label={t('selectLanguage')}
-          aria-activedescendant={focusedIndex >= 0 ? `language-option-${locales[focusedIndex]}` : undefined}
         >
           {locales.map((locale, index) => {
             const config = localeConfig[locale];
@@ -186,12 +170,12 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLocal
             return (
               <button
                 key={locale}
-                id={`language-option-${locale}`}
+                type="button"
                 ref={(el) => { optionRefs.current[index] = el; }}
                 onClick={() => handleLanguageSelect(locale)}
-                onKeyDown={(e) => handleOptionKeyDown(e, locale, index)}
+                onKeyDown={(e) => handleOptionKeyDown(e, locale)}
                 className={`
-                  flex items-center justify-between w-full px-3 py-2 text-sm text-left
+                  flex min-h-10 items-center justify-between w-full rounded-lg px-3 py-2 text-sm text-start
                   transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[hsl(var(--color-ring))]
                   ${isSelected 
                     ? 'bg-[hsl(var(--color-primary)/0.1)] text-[hsl(var(--color-primary))]' 
@@ -201,14 +185,8 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLocal
                 role="option"
                 aria-selected={isSelected}
                 tabIndex={focusedIndex === index ? 0 : -1}
-                dir={config.direction}
               >
-                <span className="flex items-center gap-2">
-                  <span>{config.nativeName}</span>
-                  <span className="text-xs text-[hsl(var(--color-muted-foreground))]">
-                    ({config.name})
-                  </span>
-                </span>
+                <bdi lang={locale} dir={config.direction}>{config.nativeName}</bdi>
                 {isSelected && (
                   <Check className="h-4 w-4" aria-hidden="true" />
                 )}

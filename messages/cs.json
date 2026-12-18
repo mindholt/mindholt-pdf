@@ -1,7 +1,7 @@
 {
   "metadata": {
     "home": {
-      "title": "PDFCraft – profesionální nástroje pro PDF",
+      "title": "MindHolt PDF – profesionální nástroje pro PDF",
       "description": "Zdarma, soukromě a přímo v prohlížeči. Spojujte a upravujte soubory PDF online bez nahrávání na servery."
     },
     "tools": {
@@ -10,19 +10,19 @@
     },
     "about": {
       "title": "O aplikaci",
-      "description": "Seznamte se s PDFCraft – vaší bezplatnou, soukromou a výkonnou sadou nástrojů pro PDF. Veškeré zpracování probíhá ve vašem prohlížeči."
+      "description": "Seznamte se s MindHolt PDF – vaší bezplatnou, soukromou a výkonnou sadou nástrojů pro PDF. Veškeré zpracování probíhá ve vašem prohlížeči."
     },
     "faq": {
       "title": "Časté otázky",
-      "description": "Najděte odpovědi na časté otázky o PDFCraft. Zjistěte, jak efektivně používat naše nástroje pro PDF."
+      "description": "Najděte odpovědi na časté otázky o MindHolt PDF. Zjistěte, jak efektivně používat naše nástroje pro PDF."
     },
     "privacy": {
       "title": "Zásady ochrany osobních údajů",
-      "description": "Zásady ochrany osobních údajů PDFCraft. Vaše soubory nikdy neopustí vaše zařízení – veškeré zpracování probíhá lokálně ve vašem prohlížeči."
+      "description": "Zásady ochrany osobních údajů MindHolt PDF. Vaše soubory nikdy neopustí vaše zařízení – veškeré zpracování probíhá lokálně ve vašem prohlížeči."
     },
     "contact": {
       "title": "Kontakt",
-      "description": "Spojte se s týmem PDFCraft. Rádi se vám ozveme."
+      "description": "Spojte se s týmem MindHolt PDF. Rádi se vám ozveme."
     },
     "keywords": {
       "pdfTools": "nástroje pro PDF",
@@ -35,7 +35,7 @@
     }
   },
   "common": {
-    "brand": "PDFCraft",
+    "brand": "MindHolt PDF",
     "tagline": "Profesionální nástroje pro PDF – zdarma a soukromě",
     "navigation": {
       "home": "Domů",
@@ -83,8 +83,8 @@
       "loading": "Načítání…"
     },
     "footer": {
-      "footer": "© 2025 PDFCraft. Všechna práva vyhrazena.",
-      "copyright": "© {year} PDFCraft. Všechna práva vyhrazena.",
+      "footer": "© 2025 MindHolt PDF. Všechna práva vyhrazena.",
+      "copyright": "© {year} MindHolt PDF. Všechna práva vyhrazena.",
       "privacyBadge": "100% soukromí – soubory nikdy neopustí vaše zařízení",
       "madeWith": "Vytvořeno s <Heart /> a <Nextjs />"
     },
@@ -129,7 +129,7 @@
       "finish": "Dokončit",
       "skip": "Přeskočit",
       "stepOf": "z",
-      "welcomeTitle": "Vítejte v PDFCraft!",
+      "welcomeTitle": "Vítejte v MindHolt PDF!",
       "welcomeMessage": "Chcete krátkou prohlídku, která vám ukáže, jak používat naše nástroje pro PDF? Zabere jen minutu.",
       "helpButton": "Průvodce nápovědou"
     },
@@ -680,7 +680,7 @@
       "copyText": "Kopírovat rozpoznaný text",
       "copied": "Zkopírováno do schránky!",
       "openInEditor": "Upravit v editoru PDF",
-      "openInEditorDesc": "Upravte text a rozvržení přímo v editoru PDFCraft bez stahování",
+      "openInEditorDesc": "Upravte text a rozvržení přímo v editoru MindHolt PDF bez stahování",
       "statsPages": "Stránky",
       "statsWords": "Slova",
       "statsChars": "Znaky",
@@ -940,7 +940,7 @@
       "errorTitle": "Aktualizace nelze zkontrolovat",
       "retry": "Zkusit znovu",
       "latest": "Máte nejnovější verzi!",
-      "latestDesc": "PDFCraft je aktuálně v nejnovější verzi ({version}).",
+      "latestDesc": "MindHolt PDF je aktuálně v nejnovější verzi ({version}).",
       "available": "K dispozici je nová verze",
       "currentVersion": "Aktuální verze",
       "released": "Vydáno",
@@ -998,16 +998,16 @@
     "sections": {
       "general": {
         "whatIs": {
-          "question": "Co je PDFCraft?",
-          "answer": "PDFCraft je bezplatná sada nástrojů PDF zaměřená na soukromí, která běží výhradně ve vašem prohlížeči. Nabízí přes 80 profesionálních nástrojů pro úpravy, převod, spojování, rozdělování a zabezpečení souborů PDF bez nahrávání na jakýkoli server."
+          "question": "Co je MindHolt PDF?",
+          "answer": "MindHolt PDF je bezplatná sada nástrojů PDF zaměřená na soukromí, která běží výhradně ve vašem prohlížeči. Nabízí přes 80 profesionálních nástrojů pro úpravy, převod, spojování, rozdělování a zabezpečení souborů PDF bez nahrávání na jakýkoli server."
         },
         "isFree": {
-          "question": "Je PDFCraft opravdu zdarma?",
-          "answer": "Ano, PDFCraft je zcela zdarma. Neexistují žádné skryté poplatky, prémiové tarify ani nutnost registrace. Všechny funkce jsou dostupné všem."
+          "question": "Je MindHolt PDF opravdu zdarma?",
+          "answer": "Ano, MindHolt PDF je zcela zdarma. Neexistují žádné skryté poplatky, prémiové tarify ani nutnost registrace. Všechny funkce jsou dostupné všem."
         },
         "account": {
           "question": "Musím si vytvořit účet?",
-          "answer": "Ne, k používání PDFCraft nemusíte vytvářet účet ani se registrovat. Stačí navštívit web a ihned začít používat libovolný nástroj."
+          "answer": "Ne, k používání MindHolt PDF nemusíte vytvářet účet ani se registrovat. Stačí navštívit web a ihned začít používat libovolný nástroj."
         }
       },
       "privacy": {
@@ -1016,8 +1016,8 @@
           "answer": "Ne, vaše soubory se nikdy nenahrávají na žádný server. Veškeré zpracování PDF probíhá lokálně ve vašem prohlížeči pomocí JavaScriptu a WebAssembly. Vaše soubory nikdy neopustí vaše zařízení."
         },
         "safe": {
-          "question": "Je bezpečné používat PDFCraft s citlivými dokumenty?",
-          "answer": "Ano, PDFCraft je navržen s ohledem na soukromí. Protože veškeré zpracování probíhá lokálně ve vašem prohlížeči, vaše citlivé dokumenty zůstávají ve vašem zařízení a nikdy nejsou přenášeny přes internet."
+          "question": "Je bezpečné používat MindHolt PDF s citlivými dokumenty?",
+          "answer": "Ano, MindHolt PDF je navržen s ohledem na soukromí. Protože veškeré zpracování probíhá lokálně ve vašem prohlížeči, vaše citlivé dokumenty zůstávají ve vašem zařízení a nikdy nejsou přenášeny přes internet."
         },
         "storage": {
           "question": "Co se stane s mými soubory po zpracování?",
@@ -1027,7 +1027,7 @@
       "features": {
         "operations": {
           "question": "Jaké operace s PDF mohu provádět?",
-          "answer": "PDFCraft nabízí přes 67 nástrojů, mimo jiné: spojování, rozdělování, komprimaci, převod (z/do obrázků, textu, JSON), úpravy, anotace, podepisování, přidávání vodoznaků, šifrování/dešifrování, OCR a mnoho dalšího."
+          "answer": "MindHolt PDF nabízí přes 67 nástrojů, mimo jiné: spojování, rozdělování, komprimaci, převod (z/do obrázků, textu, JSON), úpravy, anotace, podepisování, přidávání vodoznaků, šifrování/dešifrování, OCR a mnoho dalšího."
         },
         "merge": {
           "question": "Mohu spojit více souborů PDF?",
@@ -1035,17 +1035,17 @@
         },
         "images": {
           "question": "Mohu převést obrázky do PDF?",
-          "answer": "Ano, PDFCraft podporuje převod různých formátů obrázků (JPG, PNG, WebP, BMP, TIFF, SVG, HEIC) do PDF. Převést můžete jeden i více obrázků najednou."
+          "answer": "Ano, MindHolt PDF podporuje převod různých formátů obrázků (JPG, PNG, WebP, BMP, TIFF, SVG, HEIC) do PDF. Převést můžete jeden i více obrázků najednou."
         },
         "edit": {
           "question": "Mohu upravovat text v PDF?",
-          "answer": "PDFCraft nabízí nástroje pro anotace a úpravy včetně zvýrazňování, přidávání textu, tvarů, obrázků a podpisů. Pro rozsáhlejší úpravy nabízí nástroj Editor PDF komplexní možnosti anotací."
+          "answer": "MindHolt PDF nabízí nástroje pro anotace a úpravy včetně zvýrazňování, přidávání textu, tvarů, obrázků a podpisů. Pro rozsáhlejší úpravy nabízí nástroj Editor PDF komplexní možnosti anotací."
         }
       },
       "technical": {
         "browsers": {
           "question": "Které prohlížeče jsou podporovány?",
-          "answer": "PDFCraft funguje ve všech moderních prohlížečích včetně Chrome, Firefox, Safari a Edge. Pro nejlepší zážitek doporučujeme používat nejnovější verzi prohlížeče."
+          "answer": "MindHolt PDF funguje ve všech moderních prohlížečích včetně Chrome, Firefox, Safari a Edge. Pro nejlepší zážitek doporučujeme používat nejnovější verzi prohlížeče."
         },
         "sizeLimit": {
           "question": "Existuje omezení velikosti souboru?",
@@ -1056,14 +1056,14 @@
           "answer": "Protože veškeré zpracování probíhá ve vašem prohlížeči, výkon závisí na možnostech vašeho zařízení. Velké soubory vyžadují více paměti a výpočetního výkonu. Pro nejlepší výsledky zavřete ostatní karty prohlížeče a aplikace."
         },
         "offline": {
-          "question": "Funguje PDFCraft offline?",
-          "answer": "V současnosti PDFCraft vyžaduje k načtení aplikace připojení k internetu. Po načtení však samotné zpracování PDF probíhá lokálně a připojení nevyžaduje."
+          "question": "Funguje MindHolt PDF offline?",
+          "answer": "V současnosti MindHolt PDF vyžaduje k načtení aplikace připojení k internetu. Po načtení však samotné zpracování PDF probíhá lokálně a připojení nevyžaduje."
         }
       },
       "languages": {
         "supported": {
           "question": "Jaké jazyky jsou podporovány?",
-          "answer": "PDFCraft je dostupný v 9 jazycích: angličtině, japonštině, korejštině, španělštině, francouzštině, němčině, čínštině, portugalštině a arabštině (s podporou RTL)."
+          "answer": "MindHolt PDF je dostupný v 9 jazycích: angličtině, japonštině, korejštině, španělštině, francouzštině, němčině, čínštině, portugalštině a arabštině (s podporou RTL)."
         },
         "change": {
           "question": "Jak změním jazyk?",
@@ -1094,7 +1094,7 @@
       },
       "fast": {
         "title": "Rychlé a efektivní",
-        "description": "Díky moderním webovým technologiím PDFCraft zpracovává PDF bleskově, bez nutnosti nahrávání či stahování."
+        "description": "Díky moderním webovým technologiím MindHolt PDF zpracovává PDF bleskově, bez nutnosti nahrávání či stahování."
       },
       "accessible": {
         "title": "Dostupné všude",
@@ -1102,7 +1102,7 @@
       },
       "free": {
         "title": "Navždy zdarma",
-        "description": "PDFCraft je zcela zdarma, bez skrytých poplatků, bez nutnosti registrace a bez omezení používání."
+        "description": "MindHolt PDF je zcela zdarma, bez skrytých poplatků, bez nutnosti registrace a bez omezení používání."
       },
       "openSource": {
         "title": "Open source",
@@ -1282,7 +1282,7 @@
   "workflow": {
     "title": "Tvůrce pracovních postupů PDF",
     "subtitle": "Vytvářejte vlastní postupy zpracování PDF propojováním nástrojů",
-    "metaTitle": "Tvůrce pracovních postupů PDF – PDFCraft",
+    "metaTitle": "Tvůrce pracovních postupů PDF – MindHolt PDF",
     "metaDescription": "Vytvářejte vlastní postupy zpracování PDF vizuálním propojováním nástrojů. Sestavujte, ukládejte a znovu používejte své pracovní postupy.",
     "toolbox": "Sada nástrojů",
     "dragToAdd": "Přetažením nebo dvojklikem přidáte nástroj do pracovního postupu",

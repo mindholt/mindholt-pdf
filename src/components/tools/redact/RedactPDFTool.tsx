@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Shield,
   Eye,
@@ -101,6 +101,7 @@ const DRAFT_COLORS = [
 ];
 
 export function RedactPDFTool({ className = '' }: RedactPDFToolProps) {
+  const zh = useLocale().startsWith('zh');
   const t = useTranslations('common');
 
   // File state
@@ -1437,22 +1438,22 @@ export function RedactPDFTool({ className = '' }: RedactPDFToolProps) {
               <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/40">
                 <Lock className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
                 <div className="text-xs">
-                  <div className="font-semibold text-foreground">不可逆物理销毁</div>
-                  <div className="text-muted-foreground mt-0.5">彻底消灭底层文字与矢量流，杜绝复制或文本提取</div>
+                  <div className="font-semibold text-foreground">{zh ? '标记敏感区域' : 'Mark sensitive areas'}</div>
+                  <div className="text-muted-foreground mt-0.5">{zh ? '用画笔或矩形选区遮盖内容。' : 'Use the brush or rectangle to cover content.'}</div>
                 </div>
               </div>
               <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/40">
                 <Shield className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
                 <div className="text-xs">
-                  <div className="font-semibold text-foreground">深度元数据擦除</div>
-                  <div className="text-muted-foreground mt-0.5">清空作者、标题、创建日期及 XMP 扩展隐私指纹</div>
+                  <div className="font-semibold text-foreground">{zh ? '检查元数据' : 'Review metadata'}</div>
+                  <div className="text-muted-foreground mt-0.5">{zh ? '可选择清除作者、标题等信息。' : 'Optionally clear the author, title and other metadata.'}</div>
                 </div>
               </div>
               <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/40">
                 <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
                 <div className="text-xs">
-                  <div className="font-semibold text-foreground">100% 本地计算</div>
-                  <div className="text-muted-foreground mt-0.5">文件无需上传至云端服务器，保障极致安全</div>
+                  <div className="font-semibold text-foreground">{zh ? '核对导出结果' : 'Check the export'}</div>
+                  <div className="text-muted-foreground mt-0.5">{zh ? '分享前重新打开 PDF，逐页检查遮盖效果。' : 'Reopen the PDF and check each page before sharing.'}</div>
                 </div>
               </div>
             </div>

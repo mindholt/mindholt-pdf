@@ -1,24 +1,20 @@
 'use client';
 
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { ArrowLeft, ArrowRight, Copy, Trash2 } from 'lucide-react';
 import { FileUploader } from '../FileUploader';
 import { ProcessingProgress, ProcessingStatus } from '../ProcessingProgress';
 import { DownloadButton } from '../DownloadButton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { organizePDF } from '@/lib/pdf/processors/organize';
-import { configurePdfjsWorker } from '@/lib/pdf/loader';
+import { previewPages, moveItem, type PagePreview } from '@/lib/pdf/page-preview';
 import type { ProcessOutput } from '@/types/pdf';
 
 export interface OrganizePDFToolProps {
   /** Custom class name */
   className?: string;
-}
-
-interface PagePreview {
-  pageNumber: number;
-  thumbnail?: string;
 }
 
 /**
@@ -30,6 +26,7 @@ interface PagePreview {
 export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
   const t = useTranslations('common');
   const tTools = useTranslations('tools');
+  const zh = useLocale().startsWith('zh');
 
   // State
   const [file, setFile] = useState<File | null>(null);
@@ -60,50 +57,9 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
     setPagePreviews([]);
 
     try {
-      const pdfjsLib = await import('pdfjs-dist');
-      configurePdfjsWorker(pdfjsLib);
-
-      const arrayBuffer = await pdfFile.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-      setTotalPages(pdf.numPages);
-
-      // Initialize page order
-      const initialOrder = Array.from({ length: pdf.numPages }, (_, i) => i + 1);
-      setPageOrder(initialOrder);
-
-      // Generate thumbnails for each page
-      const previews: PagePreview[] = [];
-      const maxPreviewPages = Math.min(pdf.numPages, 100);
-
-      for (let i = 1; i <= maxPreviewPages; i++) {
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 0.3 });
-
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-
-        if (context) {
-          canvas.height = viewport.height;
-          canvas.width = viewport.width;
-
-          await page.render({
-            canvasContext: context,
-            viewport: viewport,
-          }).promise;
-
-          previews.push({
-            pageNumber: i,
-            thumbnail: canvas.toDataURL('image/jpeg', 0.85),
-          });
-        }
-      }
-
-      // Add remaining pages without thumbnails
-      for (let i = maxPreviewPages + 1; i <= pdf.numPages; i++) {
-        previews.push({ pageNumber: i });
-      }
-
+      const previews = await previewPages(pdfFile);
+      setTotalPages(previews.length);
+      setPageOrder(previews.map(page => page.pageNumber));
       setPagePreviews(previews);
     } catch (err) {
       console.error('Failed to load PDF previews:', err);
@@ -171,6 +127,13 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
     }
   }, [draggedIndex]);
 
+  const handleMovePage = useCallback((from: number, to: number) => {
+    if (status === 'processing' || status === 'uploading' || to < 0 || to >= pageOrder.length || from === to) return;
+    setPageOrder(prev => moveItem(prev, from, to));
+    setResult(null);
+    requestAnimationFrame(() => document.getElementById(`folio-${to}`)?.focus());
+  }, [status, pageOrder.length]);
+
   /**
    * Handle drop
    */
@@ -178,16 +141,11 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
     e.preventDefault();
     e.stopPropagation();
     if (draggedIndex !== null && draggedIndex !== targetIndex) {
-      setPageOrder(prev => {
-        const newOrder = [...prev];
-        const [draggedPage] = newOrder.splice(draggedIndex, 1);
-        newOrder.splice(targetIndex, 0, draggedPage);
-        return newOrder;
-      });
+      handleMovePage(draggedIndex, targetIndex);
     }
     setDraggedIndex(null);
     setDragOverIndex(null);
-  }, [draggedIndex]);
+  }, [draggedIndex, handleMovePage]);
 
   /**
    * Handle drag end
@@ -196,19 +154,6 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
     setDraggedIndex(null);
     setDragOverIndex(null);
   }, []);
-
-  /**
-   * Move page to a new position
-   */
-  const handleMovePage = useCallback((fromIndex: number, toIndex: number) => {
-    if (toIndex < 0 || toIndex >= pageOrder.length) return;
-    setPageOrder(prev => {
-      const newOrder = [...prev];
-      const [movedPage] = newOrder.splice(fromIndex, 1);
-      newOrder.splice(toIndex, 0, movedPage);
-      return newOrder;
-    });
-  }, [pageOrder.length]);
 
   /**
    * Reset to original order
@@ -379,7 +324,7 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
               <div>
                 <p className="font-medium text-[hsl(var(--color-foreground))]">{file.name}</p>
                 <p className="text-sm text-[hsl(var(--color-muted-foreground))]">
-                  {formatSize(file.size)} • {totalPages} {totalPages === 1 ? 'page' : 'pages'}
+                  {formatSize(file.size)} • {totalPages} {zh ? '页' : totalPages === 1 ? 'page' : 'pages'}
                 </p>
               </div>
             </div>
@@ -398,11 +343,12 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
       {/* Page Reorder Grid */}
       {file && pagePreviews.length > 0 && (
         <Card variant="outlined" size="lg">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-medium text-[hsl(var(--color-foreground))]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[hsl(var(--color-border))] pb-3">
+            <h3 className="flex items-center gap-2 text-base font-semibold text-[hsl(var(--color-foreground))]">
+              <span className="font-mono text-xs text-[hsl(var(--color-primary))]">PDF</span>
               {tTools('organizePdf.reorderTitle') || 'Drag to Reorder Pages'}
             </h3>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant="ghost"
                 size="sm"
@@ -436,105 +382,44 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-3 max-h-[500px] overflow-y-auto p-1">
+            <div className="folio-grid" dir="ltr">
               {pageOrder.map((pageNum, index) => {
                 const preview = getPreviewForPage(pageNum);
+                const position = index + 1;
+                const actions = [
+                  { icon: ArrowLeft, label: zh ? '前移' : 'Earlier', disabled: !index, run: () => handleMovePage(index, index - 1) },
+                  { icon: ArrowRight, label: zh ? '后移' : 'Later', disabled: position === pageOrder.length, run: () => handleMovePage(index, index + 1) },
+                  { icon: Copy, label: zh ? '复制' : 'Duplicate', disabled: false, run: () => handleDuplicatePage(index) },
+                  { icon: Trash2, label: zh ? '删除' : 'Delete', disabled: pageOrder.length <= 1, run: () => handleDeletePage(index) },
+                ];
                 return (
-                  <div
-                    key={`${pageNum}-${index}`}
-                    draggable={!isProcessing}
-                    onDragStart={(e) => handleDragStart(e, index)}
-                    onDragOver={(e) => handleDragOver(e, index)}
-                    onDrop={(e) => handleDrop(e, index)}
-                    onDragEnd={handleDragEnd}
-                    className={`
-                      relative aspect-[3/4] rounded-[var(--radius-md)] border-2 overflow-hidden transition-all
-                      ${draggedIndex === index ? 'opacity-50 border-dashed scale-95' : ''}
-                      ${dragOverIndex === index ? 'border-[hsl(var(--color-primary))] ring-2 ring-[hsl(var(--color-primary)/0.3)]' : 'border-[hsl(var(--color-border))]'}
-                      ${!isProcessing ? 'cursor-grab hover:border-[hsl(var(--color-primary)/0.5)]' : ''}
-                    `}
-                  >
-                    {preview?.thumbnail ? (
-                      <img
-                        src={preview.thumbnail}
-                        alt={`Page ${pageNum}`}
-                        className="w-full h-full object-cover"
-                        draggable={false}
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-[hsl(var(--color-muted))] flex items-center justify-center">
-                        <span className="text-lg font-medium text-[hsl(var(--color-muted-foreground))]">
-                          {pageNum}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Page number badge */}
-                    <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-xs py-1 text-center font-medium">
-                      {pageNum}
+                  <div key={index} id={`folio-${index}`} className="folio-card" role="group"
+                    tabIndex={isProcessing ? -1 : 0} draggable={!isProcessing}
+                    data-over={dragOverIndex === index} data-moving={draggedIndex === index}
+                    aria-label={zh ? `第 ${position} 页，原第 ${pageNum} 页，方向键移动` : `Position ${position}, original page ${pageNum}. Arrow keys to move.`}
+                    onDragStart={e => handleDragStart(e, index)} onDragOver={e => handleDragOver(e, index)}
+                    onDrop={e => handleDrop(e, index)} onDragEnd={handleDragEnd}
+                    onKeyDown={e => {
+                      if (e.target !== e.currentTarget || isProcessing) return;
+                      const delta = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : 0;
+                      if (!delta) return;
+                      e.preventDefault();
+                      handleMovePage(index, index + delta);
+                    }}>
+                    <div className="folio-preview">
+                      {preview?.thumbnail ? <img src={preview.thumbnail} alt="" draggable={false} /> : pageNum}
                     </div>
-
-                    {/* Position indicator */}
-                    <div className="absolute top-1 left-1 w-5 h-5 bg-[hsl(var(--color-primary))] rounded-full flex items-center justify-center text-[10px] font-bold text-white">
-                      {index + 1}
+                    <div className="folio-caption">
+                      <b>{String(position).padStart(2, '0')}</b>
+                      <span>{zh ? `原第 ${pageNum} 页` : `Original ${pageNum}`}</span>
                     </div>
-
-                    {/* Move buttons */}
-                    <div className="absolute top-1 right-1 flex flex-col gap-0.5">
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleMovePage(index, index - 1); }}
-                        disabled={index === 0 || isProcessing}
-                        className="w-5 h-5 bg-white/90 rounded flex items-center justify-center hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed"
-                        aria-label="Move up"
-                      >
-                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                          <path d="M18 15l-6-6-6 6" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleMovePage(index, index + 1); }}
-                        disabled={index === pageOrder.length - 1 || isProcessing}
-                        className="w-5 h-5 bg-white/90 rounded flex items-center justify-center hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed"
-                        aria-label="Move down"
-                      >
-                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                          <path d="M6 9l6 6 6-6" />
-                        </svg>
-                      </button>
-                    </div>
-
-                    {/* Duplicate and Delete buttons */}
-                    <div className="absolute bottom-6 right-1 flex gap-0.5">
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleDuplicatePage(index); }}
-                        disabled={isProcessing}
-                        className="w-5 h-5 bg-blue-500/90 rounded flex items-center justify-center hover:bg-blue-600 text-white disabled:opacity-30 disabled:cursor-not-allowed"
-                        aria-label="Duplicate page"
-                        title="Duplicate"
-                      >
-                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleDeletePage(index); }}
-                        disabled={pageOrder.length <= 1 || isProcessing}
-                        className="w-5 h-5 bg-red-500/90 rounded flex items-center justify-center hover:bg-red-600 text-white disabled:opacity-30 disabled:cursor-not-allowed"
-                        aria-label="Delete page"
-                        title="Delete"
-                      >
-                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <polyline points="3,6 5,6 21,6" />
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                          <line x1="10" y1="11" x2="10" y2="17" />
-                          <line x1="14" y1="11" x2="14" y2="17" />
-                        </svg>
-                      </button>
+                    <div className="folio-actions">
+                      {actions.map(({ icon: Icon, label, disabled, run }) => (
+                        <button key={label} type="button" disabled={isProcessing || disabled} onClick={run}
+                          title={label} aria-label={zh ? `${label}第 ${position} 页` : `${label} · ${position}`}>
+                          <Icon size={16} aria-hidden="true" />
+                        </button>
+                      ))}
                     </div>
                   </div>
                 );
@@ -542,7 +427,7 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
             </div>
           )}
 
-          {hasOrderChanged() && (
+          {hasOrderChanged() && !result && (
             <div className="mt-4 p-3 rounded-[var(--radius-md)] bg-blue-50 border border-blue-200">
               <p className="text-sm text-blue-700">
                 {tTools('organizePdf.orderChanged') || 'Page order has been changed. Click "Apply Changes" to save.'}
@@ -554,18 +439,27 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
 
       {/* Processing Progress */}
       {isProcessing && (
-        <ProcessingProgress
+        <div className="pdf-job-state" data-task="processing">
+          <div className="pdf-task-mark" aria-hidden="true">PDF</div>
+          <div className="min-w-0 flex-1">
+          <ProcessingProgress
           progress={progress}
           status={status}
           message={progressMessage}
           onCancel={handleCancel}
           showPercentage
         />
+          </div>
+        </div>
       )}
 
       {/* Action Buttons */}
       {file && (
-        <div className="flex flex-wrap items-center gap-4">
+        <div className={result ? 'pdf-export-state' : 'pdf-task-actions'}>
+          <div className="pdf-task-actions-main">
+          {!result && <span className="pdf-task-mark" role="status">
+            {zh ? `原文档 ${totalPages} 页 → 输出 ${pageOrder.length} 页` : `${totalPages} original → ${pageOrder.length} output pages`}
+          </span>}
           <Button
             variant="primary"
             size="lg"
@@ -580,14 +474,15 @@ export function OrganizePDFTool({ className = '' }: OrganizePDFToolProps) {
           </Button>
 
           {result && (
-            <DownloadButton
+            <div className="pdf-export-item"><span className="pdf-export-index">{file.name.replace(/\.pdf$/i, '_organized.pdf')}</span><DownloadButton
               file={result}
               filename={file.name.replace(/\.pdf$/i, '_organized.pdf')}
               variant="secondary"
               size="lg"
               showFileSize
-            />
+            /></div>
           )}
+          </div>
         </div>
       )}
 

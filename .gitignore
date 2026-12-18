@@ -93,3 +93,13 @@ graphify-out/
 
 docs/
 .scratch/
+
+# Generated release license bundle
+public/licenses/third-party/
+public/licenses/THIRD_PARTY.txt
+public/licenses/coherentpdf.browser.min.js
+public/licenses/pdfcraft_signature_scanner.mjs
+public/licenses/.mpl-version.json
+out/licenses/
+
+# Build-generated third-party license bundle

@@ -31,6 +31,7 @@ function resolveAppVersion() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: false,
   // Enable static export for deployment flexibility
   output: 'export',
   
